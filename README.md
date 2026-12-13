@@ -5,7 +5,7 @@
 - **Star Wars** contains the Galactic Republic and Separatist Droid Army. Clone and B1 sprites have updated helmet and armor details. Republic blasters fire blue bolts, Separatist blasters fire red.
 - **Force Heroes** contains the Jedi Order and Sith Order. Each starts with one original hero. In a regular faction, add its hero using the unit count control. During battle use **MAN VIEW** or hover the hero and press **F** to control them directly.
 - A hero can reflect blaster fire coming from the front if their weapon arm is intact and they are free to defend. Repeated fire exhausts their focus, while attacks from outside the guard arc land normally. Focus returns after a brief break. A reflected bolt cannot be reflected again.
-- The **Droideka** carries twin blasters and a rechargeable projectile shield. The shield has 285 points of charge and absorbs the strike that breaks it. Further hits reach the droid. Shield hits pulse along the bubble rim. Sustained hits delay recharge, and melee bypasses the shield.
+- The **Droideka** carries twin blasters and a rechargeable projectile shield. The shield has 365 points of charge and absorbs the strike that breaks it. Further hits reach the droid. Shield hits pulse along the bubble rim. Sustained hits delay recharge, and melee bypasses the shield.
 
 - Clone squads spread out on the approach and slow their advance while reloading. B1s maintain more pressure. Support gunners and marksmen hold wider spacing. Player orders and native cover handling take priority.
 - Clone grenadiers carry two frag grenades. AI throws at groups of at least three opponents, checks for nearby friendlies, and limits overlapping throws. Grenades also use the game's native animation and manual controls.
@@ -17,6 +17,9 @@
 - B2s can engage a visible target at up to 102 m with autonomous fire and reload empty magazines. B1 riflemen and snipers share the same standing chassis with different paint and rifles.
 - Droideka ramming checks the path ahead and can displace fallen enemies. Saber users alternate three guard sweeps.
 - Add a Jedi Acrobat or Sith Arcanist using the unit count control. In MAN VIEW, press **Alt+Q** during battle. The Vanguard and Acrobat push enemies, the Duelist lifts and throws one enemy, and the Arcanist shocks up to three targets. The Acrobat can evade a shot while moving.
+
+- B1s and B2s form separate platoons. A rifle or wrist blaster can fire from any unblocked position, and a unit with a friendly in its firing line sidesteps to get a new angle.
+- Force heroes use their abilities under AI control. Direct control still supports Alt+Q. Deflections use stamina and a front arc.
 
 ## Install on Windows
 
