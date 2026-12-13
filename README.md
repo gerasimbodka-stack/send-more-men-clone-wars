@@ -14,6 +14,10 @@
 - B1s and B2s form ranks in squads of up to 24 and march upright under AI control. B1s carry their rifles near the hips, while charcoal-armored B2s raise their integrated wrist blaster to fire. B2 frontal armor deflects light ballistic fire and reduces plasma damage; rear hits and armor-piercing weapons are more effective. Dedicated sniper droids can still go prone.
 - Droids show sparks on impact and retain a short-lived glow that cools into a scorch mark. The Jedi and Sith now swing their saber visibly on a successful deflection.
 
+- B2s can engage a visible target at up to 102 m with autonomous fire and reload empty magazines. B1 riflemen and snipers share the same standing chassis with different paint and rifles.
+- Droideka ramming checks the path ahead and can displace fallen enemies. Saber users alternate three guard sweeps.
+- Add a Jedi Acrobat or Sith Arcanist using the unit count control. In MAN VIEW, press **Alt+Q** during battle. The Vanguard and Acrobat push enemies, the Duelist lifts and throws one enemy, and the Arcanist shocks up to three targets. The Acrobat can evade a shot while moving.
+
 ## Install on Windows
 
 1. Close the game.

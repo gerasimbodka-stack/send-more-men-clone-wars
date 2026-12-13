@@ -3,8 +3,8 @@ const cloneWars = (() => {
     ['cw_dc15', 'pulse', { range: [0, 130], dmg: [26, 34], mag: 32, rate: .15, burst: [3, 5], pause: [.55, .9], spread: .014 }],
     ['cw_rotary', 'pulsemg', { range: [0, 145], dmg: [22, 30], mag: 84, rate: .095, burst: [7, 11], pause: [.65, 1], spread: .021 }],
     ['cw_marksman', 'pulselr', { range: [15, 195], dmg: [46, 60], mag: 10, rate: .5, burst: [1, 2], pause: [.95, 1.4], spread: .006 }],
-    ['cw_e5', 'pulse', { range: [0, 115], dmg: [21, 31], mag: 28, rate: .18, burst: [2, 4], pause: [.6, 1.15], spread: .023 }],
-    ['cw_b2', 'pulsemg', { range: [0, 110], dmg: [29, 39], mag: 55, rate: .14, burst: [4, 7], pause: [.65, 1.1], spread: .02 }],
+    ['cw_e5', 'pulse', { range: [0, 115], dmg: [21, 31], mag: 28, rate: .18, burst: [2, 4], pause: [.6, 1.15], spread: .023, sound: 'ecarb' }],
+    ['cw_b2', 'pulsemg', { range: [0, 145], dmg: [29, 39], mag: 55, rate: .13, burst: [4, 7], pause: [.65, 1.1], spread: .02, sound: 'beamh' }],
     ['cw_twin', 'pulsemg', { range: [0, 105], dmg: [20, 29], mag: 80, rate: .082, burst: [6, 9], pause: [.58, .92], spread: .021 }],
     ['cw_e5s', 'pulselr', { range: [15, 175], dmg: [37, 51], mag: 12, rate: .48, burst: [1, 2], pause: [.95, 1.3], spread: .009 }],
   ];
@@ -59,6 +59,9 @@ const cloneWars = (() => {
     melee.cw_sith_blade = { ...melee.sabre, reach: 1.8, cut: .48, parry: .45, shDmg: 1.5 };
     const [clone, b1, b2] = models;
     const jedi = hero('cw_jedi', 'JEDI VANGUARD', 'cw_jedi_blade', '#377cc8', 'disciplined');
+    const acrobat=hero('cw_jedi_acrobat','JEDI ACROBAT','cw_jedi_blade','#6b9b42','sneaky');
+    acrobat.build={...acrobat.build,sc:.81,head:1.04,hp:79,spd:1.43};
+    const arcanist=hero('cw_sith_arcanist','SITH ARCANIST','cw_sith_blade','#9e72b8','aggressive');
     const sith = hero('cw_sith', 'SITH DUELIST', 'cw_sith_blade', '#b62f41', 'aggressive');
     armies.cw_republic = army('GALACTIC REPUBLIC', 'REPUBLIC', republic, [
       unit('cw_trooper', 'CLONE RIFLEMAN', .55, 'front', 'disciplined', clone, 'cw_dc15',
@@ -72,6 +75,7 @@ const cloneWars = (() => {
           helm: clone, body: clone, weapon: null, missile: 'cw_dc15', shield: null, nades: 2, pack: 1,
         } },
       { ...jedi, count: 0 },
+      { ...acrobat, count:0 },
     ], 0);
     armies.cw_cis = army('SEPARATIST DROID ARMY', 'SEPARATISTS', separatists, [
       unit('cw_battle_droid', 'B1 BATTLE DROID', .67, 'front', 'aggressive', b1, 'cw_e5',
@@ -86,9 +90,10 @@ const cloneWars = (() => {
         { hp: 140, spd: .76, sc: 1.12, rad: .49, leg: .69, torso: 1.05, tw: 1.22 },
         { helm: '#91765d', cloth: ['#795e47'], trousers: ['#664f40'], trim: '#58d8fd' }),
       { ...sith, count: 0 },
+      { ...arcanist, count:0 },
     ], 1);
-    armies.cw_jedi_order = army('JEDI ORDER', 'JEDI ORDER', republic, [jedi], 0);
-    armies.cw_sith_order = army('SITH ORDER', 'SITH ORDER', separatists, [sith], 0);
+    armies.cw_jedi_order = army('JEDI ORDER', 'JEDI ORDER', republic, [jedi,{...acrobat,count:0}], 0);
+    armies.cw_sith_order = army('SITH ORDER', 'SITH ORDER', separatists, [sith,{...arcanist,count:0}], 0);
   }
 
   function hero(key, name, blade, trim, persona) {
@@ -96,7 +101,7 @@ const cloneWars = (() => {
       key, name, count: 1, rank: 'front', persona, melee: blade, defence: { parry: .25 },
       build: { hp: 98, spd: 1.22, pow: 1.1, sc: 1.04 },
       gear: { helm: 'cw_adept', body: 'cw_adept', weapon: blade, missile: null, shield: null },
-      pal: { helm: key === 'cw_jedi' ? '#85736b' : '#37323b', trim },
+      pal: { helm: key.startsWith('cw_jedi') ? '#85736b' : '#544652', trim, skin:[key==='cw_jedi_acrobat'?'#96aa6d':'#e5b496'] },
     };
   }
 
@@ -143,7 +148,7 @@ const cloneWars = (() => {
     function colors(convert, pal, model) {
       return {
         H: convert(model === 'cw_clone' ? '#e1eaf2' : pal.helm), L: convert(model === 'cw_adept' ? '#a2939c' : pal.helmL), D: convert(model === 'cw_adept' ? '#6a5a66' : pal.helmD),
-        A: convert('#29344a'), T: convert(pal.trim), P: convert('#e6b796'),
+        A: convert('#29344a'), T: convert(pal.trim), P: convert(pal.skin || '#e6b796'),
       };
     }
 
@@ -208,6 +213,8 @@ const cloneWars = (() => {
     cw_jedi: { capacity: 112, recharge: 31, delay: .56, cost: 23, interval: .10, arc: Math.cos(74 * Math.PI / 180), color: '#48aaff' },
     cw_sith: { capacity: 99, recharge: 27, delay: .65, cost: 27, interval: .13, arc: Math.cos(62 * Math.PI / 180), color: '#ff3449' },
   };
+  heroProfiles.cw_jedi_acrobat={...heroProfiles.cw_jedi,capacity:78,cost:26};
+  heroProfiles.cw_sith_arcanist={...heroProfiles.cw_sith,capacity:82};
   const shieldProfile = { capacity: 285, recharge: 42, delay: 3.6, color: '#53dfff' };
 
   function charge(unit, profile, now, battleId) {
@@ -279,6 +286,15 @@ const cloneWars = (() => {
         }
         // Under sustained fire the shield cannot immediately flicker back on.
         state.last = current.t;
+      } else if (key==='cw_jedi_acrobat' && shot.kind==='ball' && !shot.cwReflected &&
+          current.t>=(this.cwNextDodge||0) && !this.sev?.lf && !this.sev?.ln &&
+          this.state!=='act' && Math.hypot(this.vx3||0,this.vz3||0)>.7) {
+        this.cwNextDodge=current.t+2.7;
+        this.cwEvade={at:current.t,side:this.id&1?1:-1};
+        this.kbx=(this.kbx||0)-Math.sin(this.face)*this.cwEvade.side*1.5;
+        this.kbz=(this.kbz||0)+Math.cos(this.face)*this.cwEvade.side*1.5;
+        this.dirty=true;
+        return;
       } else if (profile && isBlaster && !shot.cwReflected && !this.sev?.wa && bladeColors[this.weapon] && (this.state!=='act'||this.act?.phase!=='act')) {
         const speed = Math.hypot(vx, vz);
         const facing = -vx * Math.cos(this.face) - vz * Math.sin(this.face);
@@ -289,7 +305,8 @@ const cloneWars = (() => {
             state.last = current.t;
             const cross = vx * Math.sin(this.face) - vz * Math.cos(this.face);
             const contactY=Math.max(this.y+.70,Math.min(this.y+1.65,shot.y));
-            this.cwGuard = { at: current.t, height:contactY-this.y, side: Math.abs(cross) > speed * .12 ? Math.sign(cross) : (this.id & 1 ? 1 : -1) };
+            const variant=this.cwParries=((this.cwParries||0)+1)%3;
+            this.cwGuard = { at: current.t, height:contactY-this.y, variant, side: Math.abs(cross) > speed * .12 ? Math.sign(cross) : (this.id & 1 ? 1 : -1) };
             this.dirty = true;
             const dx = -vx/speed,dz=-vz/speed;
             const contact={x:this.x+dx*.7,y:contactY,z:this.z+dz*.7};
@@ -345,8 +362,43 @@ const cloneWars = (() => {
     cw_droideka:    { spacing: 8, advance: .13, reload: .44, min: 14, max: 60 },
   };
 
-  function installTactics(Unit, battle, nearby, canSee, grenadeSafe, controlled, units, player) {
+  function installTactics(Unit, battle, nearby, canSee, grenadeSafe, controlled, units, player, effects, terrain, knock) {
     const originalAi = Unit.prototype.ai;
+    const force=makeForce(battle,units,player,canSee,effects,terrain,knock);
+    const fireTargets=new WeakMap();
+    let bodyIndex={ time:-Infinity, id:-1, cells:new Map() };
+    function targetsNear(x,z,radius,clock) {
+      if(bodyIndex.id!==clock.n||clock.t<bodyIndex.time||clock.t-bodyIndex.time>=.10) {
+        bodyIndex={id:clock.n,time:clock.t,cells:new Map()};
+        for(const actor of units()) {
+          if(actor.gone||(!actor.alive&&!actor.down&&actor.deadT>3))continue;
+          const cell=Math.floor(actor.x/4)+':'+Math.floor(actor.z/4);
+          const bucket=bodyIndex.cells.get(cell);
+          if(bucket)bucket.push(actor);else bodyIndex.cells.set(cell,[actor]);
+        }
+      }
+      const result=[];
+      for(let xCell=Math.floor((x-radius)/4);xCell<=Math.floor((x+radius)/4);xCell++)
+        for(let zCell=Math.floor((z-radius)/4);zCell<=Math.floor((z+radius)/4);zCell++) {
+          const bucket=bodyIndex.cells.get(xCell+':'+zCell);
+          if(bucket) for(const unit of bucket)result.push(unit);
+        }
+      return result;
+    }
+    function visibleTarget(unit,preferred,limit,t) {
+      const range=actor=>Math.hypot(actor.x-unit.x,actor.z-unit.z);
+      if(preferred?.active()&&range(preferred)<=limit&&canSee(unit,preferred))return preferred;
+      const cached=fireTargets.get(unit);
+      if(cached&&cached.until>t)return cached.target?.active()?cached.target:null;
+      let target=null,best=limit;
+      for(const actor of nearby(unit.x,unit.z,limit)) {
+        if(actor.team===unit.team||!actor.active())continue;
+        const distance=range(actor);
+        if(distance<best&&canSee(unit,actor)){target=actor;best=distance;}
+      }
+      fireTargets.set(unit,{target,until:t+.32+(unit.id%7)*.025});
+      return target;
+    }
     const originalFeet = Unit.prototype.updFeet;
     const originalMuzzle = Unit.prototype.muzzleWorld;
     const originalShoot = Unit.prototype.startShoot;
@@ -423,6 +475,10 @@ const cloneWars = (() => {
     function attackAt(unit, foe, face) {
       setTarget(unit, foe);
       unit.aiming = true;
+      if(unit.mag<=0&&unit.reload<=0&&unit.rng.mag){
+        unit.reload=unit.rng.reload;
+        unit.mag=unit.rng.mag;
+      }
       if (unit.reload <= 0 && unit.cool <= 0 && unit.mag > 0 && unit.state === 'idle' &&
           Math.cos(unit.face-face) >= .9) unit.startShoot();
       return unit.ret(0,0,face);
@@ -438,13 +494,19 @@ const cloneWars = (() => {
       const fx=Math.cos(front), fz=Math.sin(front);
       const dx=target.x-unit.x, dz=target.z-unit.z;
       const distance=Math.hypot(dx,dz), face=Math.atan2(dz,dx);
-      const ready=unit.canShoot() && distance <= 34 && canSee(unit,target);
+      const heavy=unitKey(unit)==='cw_super_droid';
+      const fireAt=unit.canShoot()?visibleTarget(unit,target,heavy?102:43,clock.t):null;
+      const ready=!!fireAt;
+      if(heavy&&ready) {
+        const angle=Math.atan2(fireAt.z-unit.z,fireAt.x-unit.x);
+        return attackAt(unit,fireAt,angle);
+      }
       const depth = slot ? squad.depth*.5-slot.rank*1.65 : 0;
       const advance=ready ? 0 : Math.min(distance,4.2);
       const x=(squad?.x??unit.x)+fx*(depth+advance)-fz*(slot?.lateral||0);
       const z=(squad?.z??unit.z)+fz*(depth+advance)+fx*(slot?.lateral||0);
       const error=Math.hypot(x-unit.x,z-unit.z);
-      if (ready && (error<1.6 || distance<13)) return attackAt(unit,target,face);
+      if (ready && (error<1.6 || distance<13)) return attackAt(unit,fireAt,Math.atan2(fireAt.z-unit.z,fireAt.x-unit.x));
       setTarget(unit,target);
       unit.aiming = false;
       if (error<.35) return unit.ret(0,0,face);
@@ -469,14 +531,19 @@ const cloneWars = (() => {
         state.ramAt=clock.t+.16;
         const speed=Math.hypot(unit.vx3||0,unit.vz3||0);
         if(speed>3.1) {
-          const contacts=nearby(unit.x,unit.z,1.3,unit.team);
+          const contacts=targetsNear(unit.x,unit.z,3,clock);
           for(const enemy of contacts) {
-            if(enemy.team===unit.team || !enemy.active())continue;
-            const x=enemy.x-unit.x,z=enemy.z-unit.z,r=Math.hypot(x,z);
-            if(r>1.2 || r<.05 || x*unit.vx3+z*unit.vz3<=0 ||
+            if(enemy===unit||enemy.team===unit.team||enemy.gone)continue;
+            const dx=unit.vx3/speed,dz=unit.vz3/speed;
+            const x=enemy.x-unit.x,z=enemy.z-unit.z;
+            const ahead=x*dx+z*dz,side=Math.abs(x*dz-z*dx);
+            if(ahead<-.46||ahead>1.1+speed*.16||side>1.06+(enemy.rad||.4)*.35||
                (state.rammed.get(enemy)||0)>clock.t)continue;
             state.rammed.set(enemy,clock.t+.75);
-            enemy.takeHit(unit,'chest',Math.min(27,8+speed*2.7),x/r,z/r,0,false);
+            const push=3+speed*.4;
+            if(enemy.active()&&!enemy.T.vehicle){enemy.takeHit(unit,'chest',Math.min(27,8+speed*2.7),dx,dz,0,false);if(enemy.active())knock(enemy,dx,dz);}
+            enemy.kbx=(enemy.kbx||0)+dx*push;
+            enemy.kbz=(enemy.kbz||0)+dz*push;
           }
         }
       }
@@ -523,7 +590,7 @@ const cloneWars = (() => {
     function throwAtCluster(unit, victim, now, id) {
       const dx = victim.x - unit.x, dz = victim.z - unit.z;
       const range = Math.hypot(dx, dz);
-      if (range < 13 || range > 33 || !canSee(unit, victim) || !grenadeSafe(unit, victim)) return false;
+      if (range < 12 || range > 39 || !canSee(unit, victim) || !grenadeSafe(unit, victim)) return false;
       if (zoneBattle !== id) { grenadeZones = new Map(); zoneBattle = id; }
       const col = Math.floor(victim.x / 9), row = Math.floor(victim.z / 9);
       const zone = (x, z) => unit.team + ':' + x + ':' + z;
@@ -538,8 +605,8 @@ const cloneWars = (() => {
         if (actor.team === unit.team) return false;
         if (actor.team === victim.team) opponents++;
       }
-      if (opponents < 3) return false;
-      grenadeZones.set(zone(col, row), now + 5);
+      if (opponents < (victim.inCov?2:3)) return false;
+      grenadeZones.set(zone(col, row), now + 4);
       unit.throwNade(victim, false);
       return true;
     }
@@ -548,6 +615,8 @@ const cloneWars = (() => {
       const current = battle();
       const key = this.T.pkey || this.T.key;
       const profile = formations[key];
+      if(current.phase==='fight'&&force.hold(this))return this.ret(0,0,this.face);
+      if(current.phase==='fight'&&heroProfiles[key]&&this.active()&&!controlled(this)&&force.use(this))return this.ret(0,0,this.face);
       if (current.phase==='fight' && this.active() && !this.cmdG?.ord && !controlled(this)) {
         if (rigidDroid(this)) return march(this,current,units);
         if (key==='cw_droideka') return drive(this,current,false);
@@ -610,14 +679,97 @@ const cloneWars = (() => {
         if(this.cwRoll>.7) this.cwWheel=((this.cwWheel||0)+dt*speed*1.12)%1;
         if(this.cwRoll!==previous||state.mode==='roll')this.dirty=true;
       }
-      if (rigidDroid(this)&&this.alive&&!this.down&&this.state!=='fall') {
+      if ((rigidDroid(this)||(key==='cw_droid_sniper'&&this.stance==='stand'))&&this.alive&&!this.down&&this.state!=='fall') {
         rigidStep(this,dt,key==='cw_super_droid'?19:21,key==='cw_super_droid'?2.7:3.8);
         return;
       }
       return originalFeet.call(this,dt);
     };
+    return force.step;
   }
 
+
+  function makeForce(battle,units,player,visible,effects,terrain,knock) {
+    const held=new Map();
+    const cool=new WeakMap();
+    let battleId=-1;
+    const styles={
+      cw_jedi:{kind:'push',r:7.5,delay:9,color:'#76cfff'},
+      cw_jedi_acrobat:{kind:'push',r:5.5,delay:11,color:'#a2db76'},
+      cw_sith:{kind:'lift',r:12,delay:13,color:'#c488ff'},
+      cw_sith_arcanist:{kind:'lightning',r:10,delay:11,color:'#8caaff'},
+    };
+    function reset(now) {
+      if(battleId===now.n)return;
+      held.clear();battleId=now.n;
+    }
+    function delta(u,f) {
+      const x=f.x-u.x,z=f.z-u.z,l=Math.hypot(x,z)||1;
+      return {x:x/l,z:z/l,l};
+    }
+    function use(unit,manual=false) {
+      const now=battle();reset(now);
+      const style=styles[unitKey(unit)];
+      if(!style||now.phase!=='fight'||!unit.active()||unit.state==='act'||unit.sev.oa||
+         (cool.get(unit)||0)>now.t)return false;
+      if(!manual&&(now.t+(unit.id%11)*.03)%1.3>.055)return false;
+      const targets=[];
+      for(const foe of units()) {
+        if(foe.team===unit.team||!foe.active()||held.has(foe)||foe.T.vehicle||foe.T.mount||foe.fly)continue;
+        const d=delta(unit,foe);
+        if(d.l>style.r||d.x*Math.cos(unit.face)+d.z*Math.sin(unit.face)<(manual?.26:.48)||!visible(unit,foe))continue;
+        targets.push([foe,d]);
+      }
+      targets.sort((a,b)=>a[1].l-b[1].l||a[0].id-b[0].id);
+      if(!targets.length||(!manual&&style.kind==='push'&&targets.length<2))return false;
+      cool.set(unit,now.t+style.delay);
+      unit.cwCast={at:now.t};
+      unit.dirty=true;
+      for(const [foe,d] of targets.slice(0,style.kind==='lift'?1:style.kind==='lightning'?3:4)) {
+        effects(unit,foe,style.color,style.kind);
+        if(style.kind==='lift') {
+          foe.leaveCover();
+          foe.aiming=false;
+          held.set(foe,{unit,until:now.t+1.0,from:now.t});
+        } else {
+          if(style.kind==='lightning')foe.takeHit(unit,'chest',15,d.x,d.z,0,false);
+          if(foe.active())knock(foe,d.x,d.z);
+          if(style.kind==='push') {
+            foe.kbx=(foe.kbx||0)+2.5*d.x;
+            foe.kbz=(foe.kbz||0)+2.5*d.z;
+          }
+        }
+      }
+      return true;
+    }
+    function step() {
+      const now=battle();reset(now);
+      for(const [foe,state] of held){
+        if(!foe.active()||!state.unit.active()||now.phase!=='fight'||now.t>=state.until){
+          foe.y=foe.ry=terrain(foe.x,foe.z);
+          held.delete(foe);
+          if(foe.active()&&state.unit.active()&&now.phase==='fight'){
+            const d=delta(state.unit,foe);
+            foe.takeHit(state.unit,'chest',18,d.x,d.z,0,false);
+            if(foe.active())knock(foe,d.x,d.z);
+            foe.kbx=(foe.kbx||0)+5.5*d.x;
+            foe.kbz=(foe.kbz||0)+5.5*d.z;
+          }
+          continue;
+        }
+        const lift=Math.min(1,(now.t-state.from)/.3)*1.28;
+        foe.y=foe.ry=terrain(foe.x,foe.z)+lift;
+        foe.vx3=foe.vz3=0;
+        foe.aiming=false;
+      }
+    }
+    addEventListener('keydown',e=>{
+      if(e.code!=='KeyQ'||!e.altKey||e.repeat)return;
+      const actor=player();
+      if(actor&&use(actor,true)){e.preventDefault();e.stopImmediatePropagation();}
+    },true);
+    return {use,step,hold:unit=>held.has(unit)};
+  }
 
   function unitKey(unit) { return unit.T.pkey||unit.T.key; }
   function rigidDroid(unit) { return ['cw_battle_droid','cw_super_droid'].includes(unitKey(unit)); }
@@ -695,6 +847,19 @@ const cloneWars = (() => {
       unit.dirty = true;
       if (t >= unit.cwPaintUntil) unit.cwPaintUntil = null;
     }
+    const cast=unit.cwCast;
+    if(cast&&t-cast.at<.42&&!unit.sev.oa) {
+      const sway=Math.sin(Math.PI*Math.min(1,(t-cast.at)/.42));
+      j.hB[0]+=dir*9*sway;j.hB[1]-=5*sway;
+      j.eB[0]+=dir*4*sway;j.eB[1]-=3*sway;
+      unit.dirty=true;
+    }
+    const evade=unit.cwEvade;
+    if(evade&&t-evade.at<.34) {
+      const rise=Math.sin(Math.PI*(t-evade.at)/.34)*7;
+      for(const point of ['hip','chest','head','sA','sB','eA','eB','hA','hB','kF','kN','fF','fN'])j[point][1]-=rise;
+      unit.dirty=true;
+    }
     if (!guardVisible(unit, t)) return;
     const guard = unit.cwGuard;
     const elapsed = t - guard.at;
@@ -702,9 +867,11 @@ const cloneWars = (() => {
     const attack = Math.min(1, elapsed / .055);
     const falloff = Math.min(1, (.37 - elapsed) / .18);
     const weight = (.7 + .3 * attack) * falloff;
-    const sweep = guard.side > 0 ? -1.9 + attack * 2.4 : .65 - attack * 3.1;
+    const arcs=[[-1.9,.55],[.95,-1.62],[-2.65,-.35]];
+    const [opening,ending]=arcs[guard.variant||0];
+    const sweep=guard.side>0?opening+(ending-opening)*attack:-1.45-opening-(ending-opening)*attack;
     const x = j.sA[0] + dir * (5 + attack * 6);
-    const y = j.sA[1] - 8 + (1.15-guard.height)*10 + guard.side * 3 * (1 - 2 * attack);
+    const y = j.sA[1] - 8 + (1.15-guard.height)*10 + guard.side * 3 * (1 - 2 * attack)+(guard.variant===1?6:guard.variant===2?-4:0);
     j.hA[0] += (x - j.hA[0]) * weight;
     j.hA[1] += (y - j.hA[1]) * weight;
     j.eA[0] += ((x + j.sA[0]) * .5 - j.eA[0]) * weight;
@@ -763,7 +930,7 @@ const cloneWars = (() => {
 
   function marchingMuzzle(unit) {
     const pose=marchPose(unit);
-    return unit.L2W(pose.x+unit.dir*(pose.heavy?15:22),pose.floor+(pose.heavy?pose.forearmY:-18));
+    return unit.L2W(pose.x+unit.dir*(pose.heavy?pose.wrist+1:22),pose.floor+(pose.heavy?pose.forearmY:-18));
   }
 
   function marchPose(unit) {
@@ -771,19 +938,22 @@ const cloneWars = (() => {
     const heavy=unitKey(unit)==='cw_super_droid';
     const firing=!!unit.aiming||unit.state==='act';
     const floor=chassisGround??Math.max(j.fF[1],j.fN[1]);
-    return { x:chassisCenter??j.hip[0], floor, heavy, firing, forearmY:firing?-31:-23 };
+    const lift=Math.max(unit.state==='act'?1:0,unit.aiming?.48:0,Math.min(1,unit.aimB||0));
+    return { x:chassisCenter??j.hip[0], floor, heavy, firing, forearmY:-23-8*lift,
+      elbow:5+3*lift, wrist:7+7*lift };
   }
 
   function drawMarcher(layer, unit, color, line, box, t) {
-    if(!rigidDroid(unit))return false;
+    if(!rigidDroid(unit)&&!(unitKey(unit)==='cw_droid_sniper'&&unit.stance==='stand'))return false;
     if(!unit.alive||unit.down||unit.state==='fall'){drawWreck(layer,unit,color,line,box,t,false);return true;}
     const p=marchPose(unit),dir=unit.dir;
     const root=Math.round(p.x), floor=Math.round(p.floor);
     const paint=(x1,y1,x2,y2,w,c)=>line(layer,root+x1*dir,floor+y1,root+x2*dir,floor+y2,w,color(c),false);
     const pixel=(x,y,w,h,c)=>box(layer,root+(dir>0?x:-x-w+1),floor+y,w,h,color(c),false);
+    const sniper=unitKey(unit)==='cw_droid_sniper';
     const dark=p.heavy?'#1a191e':'#534435';
-    const plate=p.heavy?'#333439':'#a78d65';
-    const light=p.heavy?'#53535a':'#d7bc8c';
+    const plate=p.heavy?'#333439':sniper?'#948457':'#a78d65';
+    const light=p.heavy?'#53535a':sniper?'#c3ab73':'#d7bc8c';
     const edge=p.heavy?'#737578':'#b99b6d';
     const neutral=p.heavy?'#262429':'#675139';
     const stride=p.heavy?5.8:5.3;
@@ -807,20 +977,24 @@ const cloneWars = (() => {
       paint(-3,-34,3,-33,8,plate);
       pixel(-6,-32,12,10,dark);
       pixel(-5,-32,10,7,plate);
+      paint(-6,-32,-3,-35,2,edge);paint(2,-35,6,-32,2,light);
+      pixel(-5,-26,2,3,dark);pixel(3,-26,2,3,dark);
       pixel(-4,-31,8,2,light);
       pixel(-3,-28,6,4,neutral);
       pixel(-1,-30,2,1,'#e94d48');
       pixel(-4,-21,8,3,plate);
-      paint(4,-29,p.firing?8:5,p.forearmY+1,5,plate);
-      pixel(p.firing?7:4,p.forearmY,2,3,dark);
-      paint(p.firing?8:5,p.forearmY+1,p.firing?14:7,p.forearmY,4,plate);
-      paint(p.firing?9:5,p.forearmY-1,p.firing?14:7,p.forearmY-1,1,edge);
-      pixel(p.firing?14:7,p.forearmY-1,2,2,'#15141a');
+      const recoil=Math.min(1.7,(unit.rec||0)*1.3);
+      paint(4,-29,p.elbow,p.forearmY+1,5,plate);
+      pixel(p.elbow-1,p.forearmY,2,3,dark);
+      paint(p.elbow,p.forearmY+1,p.wrist-recoil,p.forearmY,4,plate);
+      paint(p.elbow+1,p.forearmY-1,p.wrist-recoil,p.forearmY-1,1,edge);
+      pixel(p.wrist-recoil,p.forearmY-1,2,2,'#15141a');
       if(p.firing&&(unit.flash||unit.rec>.8))pixel(16,p.forearmY-1,2,2,'#ff553f');
     }else{
       paint(-4,-31,-6,-23,3,neutral);
       paint(-6,-23,1,-19,2,plate);
       paint(-2,-30,-1,-18,5,plate);
+      pixel(-3,-27,4,1,dark);pixel(-2,-25,2,1,edge);pixel(-5,-28,1,4,dark);
       paint(-1,-28,1,-24,2,light);
       paint(-2,-20,2,-20,4,neutral);
       paint(-2,-29,-1,-35,2,dark);
@@ -835,7 +1009,7 @@ const cloneWars = (() => {
       pixel(6,-35,1,1,'#64372a');
       paint(2,-29,5,-22,2,plate);
       paint(5,-22,p.firing?10:7,-19,2,light);
-      const barrel=p.firing?21:17;
+      const barrel=(p.firing?21:17)+(sniper?3:0);
       paint(2,-18,8,-18,3,'#2c3037');
       paint(8,-18,barrel,p.firing?-18:-15,2,'#171b21');
       paint(5,-19,12,-19,1,'#666971');

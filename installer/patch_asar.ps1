@@ -161,7 +161,7 @@ function Patch-IndexHtml {
   $anchor = 'if(Xc=this.clubKit,1!==Nwe(this)||'
   $Text = Replace-Anchor $Text $anchor 'if(Xc=this.clubKit,cloneWars.guardVisible(this,A$.t)||1!==Nwe(this)||'
   $anchor = 'finally{Ha(),hCe.on&&('
-  $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();Ha(),hCe.on&&('
+  $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();cloneWarsForce();Ha(),hCe.on&&('
   $anchor = 'c=A[2];for(let A=0;A<(t.pellets||1);A++){let n=e.dx,a=e.dz,o=i;'
   $Text = Replace-Anchor $Text $anchor 'c=A[2],cw=cloneWars.beginSalvo(this);for(let A=0;A<(cw?cw.length:t.pellets||1);A++){let n=e.dx,a=e.dz,o=i;'
   $anchor = 'Ux(this,"ball",l,E,c,n*r,o,a*r,t.dmg);const s=Dx[Dx.length-1];s&&s.sh===this&&(this.muzzleWorld(),s.ox=Ub[0]-l,s.oy=Ub[1]-E,s.oz=Ub[2]-c,'
@@ -177,7 +177,7 @@ function Patch-IndexHtml {
   $anchor = 'const BAe=e=>Un(e,xt[e],C0e(e)),yAe=["custom","workshop",...Ln.map(e=>e.k),"other"]'
   $Text = Replace-Anchor $Text $anchor 'const BAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],C0e(e)),yAe=["custom","workshop","star wars","force heroes",...Ln.map(e=>e.k),"other"]'
   $anchor = 'window.__dbg.knobs={grade:US,lod:TLe,grass:e=>CLe=e,fit:I5};'
-  $tactics = 'cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,u=>u===$h||!!_U(u)||!!u.fireFlee||u.morS==="broken",()=>Db,()=>$h);const cloneWarsSolve=Kb.prototype.solve;Kb.prototype.solve=function(){const r=cloneWarsSolve.call(this);cloneWars.poseDroidAndGuard(this,A$.t);return r;};'
+  $tactics = 'void 0;const cloneWarsForce=cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,u=>u===$h||!!_U(u)||!!u.fireFlee||u.morS==="broken",()=>Db,()=>$h,(u,v,c,k)=>{const ink=hz({bolt:c});TO(v.x,v.y+1,v.z,ink.c,2.4,.25,5);if(k==="lightning"){for(let i=1;i<=6;i++){const f=i/7;aS(u.x+(v.x-u.x)*f,u.y+1.25+(v.y-u.y)*f,u.z+(v.z-u.z)*f,Math.cos(i*2.4)*.7,.3,Math.sin(i*2.4)*.7,.14,i%2?ink.c:ink.l,.24,2)}Yee.at("ehit",v.x,v.y+1,v.z,.45,.6)}},Ld,jQ);const cloneWarsSolve=Kb.prototype.solve;Kb.prototype.solve=function(){const r=cloneWarsSolve.call(this);cloneWars.poseDroidAndGuard(this,A$.t);return r;};'
   return (Replace-Anchor $Text $anchor ($tactics + $anchor))
 }
 Write-Host "Patching app.asar from app.asar.bak..."
