@@ -61,6 +61,16 @@ const cloneWars = (() => {
     const scoutCannon=ranged.mscout;
     ranged.cw_atrt_cannon={...scoutCannon,key:'cw_atrt_cannon',range:[0,124],dmg:[24,36],
       rate:.17,burst:[2,4],pause:[.65,1.1],speed:200,plasma:1,bolt:'#54a9ff'};
+    ranged.cw_aat_cannon={...ranged.mcannon,key:'cw_aat_cannon',range:[0,137],dmg:[44,58],
+      mag:12,burst:[1,1],rate:.65,pause:[1.85,2.35],reload:4.7,at:.62,pen:1,bolt:'#ff6246'};
+    ranged.cw_aat_coax={...ranged.mcoax,key:'cw_aat_coax',range:[0,74],dmg:[12,17],plasma:1,bolt:'#ff4934'};
+    const aat={
+      key:'cw_aat',name:'AAT ASSAULT TANK',count:1,rank:'heavy',vehicle:'slance',
+      vcol:'#aa8960',vacc:'#696a50',main:'cw_aat_cannon',coax:'cw_aat_coax',
+      glide:1.04,gunY:1.45,armour:.62,stand:68,hullFirst:1,
+      build:{sc:1.19,rad:1.8,hp:438,spd:.94,pow:1},
+      gear:{helm:'bare',body:'fatigues',weapon:null,shield:null},melee:'fists',defence:{},
+    };
     const walker={
       key:'cw_atrt',name:'AT-RT SCOUT WALKER',count:1,rank:'heavy',vehicle:'mech',
       rig:'cw_atrt',vcol:'#85897b',main:'cw_atrt_cannon',coax:null,armour:.52,bail:'cw_trooper',
@@ -101,8 +111,10 @@ const cloneWars = (() => {
         { helm: '#91765d', cloth: ['#795e47'], trousers: ['#664f40'], trim: '#58d8fd' }),
       { ...sith, count: 0 },
       { ...arcanist, count:0 },
+      { ...aat,count:0 },
     ], 1);
     const scoutPilot={...armies.cw_republic.units.find(u=>u.key==='cw_trooper'),count:0};
+    armies.cw_armor=army('SEPARATIST ARMOR DETACHMENT','SEPARATIST ARMOR',separatists,[{...aat}],1);
     armies.cw_recon=army('REPUBLIC RECON DETACHMENT','REPUBLIC RECON',republic,[{...walker},scoutPilot],0);
     armies.cw_jedi_order = army('JEDI ORDER', 'JEDI ORDER', republic, [jedi,{...acrobat,count:0}], 0);
     armies.cw_sith_order = army('SITH ORDER', 'SITH ORDER', separatists, [sith,{...arcanist,count:0}], 0);
@@ -205,7 +217,7 @@ const cloneWars = (() => {
   function armoryTab(id) {
     if (id === 'cw_republic' || id === 'cw_cis') return 'star wars';
     if (id === 'cw_jedi_order' || id === 'cw_sith_order') return 'force heroes';
-    if(id==='cw_recon')return 'vehicles';
+    if(id==='cw_recon'||id==='cw_armor')return 'vehicles';
     return null;
   }
 
@@ -229,6 +241,22 @@ const cloneWars = (() => {
     ink(-6,-4,9,2,'#a8ac9b');
     ink(-4,-4,2,1,'#3e7d9d');
     ink(4,-4,2,1,'#d1d6c3');
+  }
+
+  function paintAat(layer,glow,rect,line,cannon,ink,base,wreck) {
+    const shade=wreck?['#373531','#4c463b','#615443']:['#584e3f','#987b55','#c0a376'];
+    const p=(x,y,w,h,c)=>rect(layer,x,base+y,w,h,ink(c),false);
+    const l=(x,y,a,b,w,c)=>line(layer,x,base+y,a,base+b,w,ink(c),false);
+    p(-21,-10,42,4,shade[0]);p(-17,-6,32,2,shade[0]);
+    l(-21,-9,-12,-15,4,shade[1]);l(10,-15,21,-9,4,shade[1]);
+    p(-14,-16,28,7,shade[1]);p(-13,-16,26,2,shade[2]);
+    p(-16,-11,32,2,shade[2]);p(-19,-8,38,1,shade[1]);
+    p(-8,-21,16,6,shade[0]);p(-6,-24,12,8,shade[1]);p(-4,-25,8,2,shade[2]);
+    p(-6,-22,4,1,shade[2]);p(1,-21,3,1,wreck?shade[0]:'#c0372b');
+    for(const x of [-14,-9,6,11])p(x,-12,2,1,shade[0]);
+    p(14,-12,5,2,shade[0]);p(17,-13,3,1,shade[1]);
+    if(!wreck){for(const x of [-15,8])rect(glow,x,base-3,6,1,ink('#b35535'),false);}
+    return cannon(layer,3,base-19,19,2);
   }
 
   function hasSaber(unit){return !!bladeColors[unit.weapon]&&!unit.sev?.wa;}
@@ -1287,8 +1315,8 @@ const cloneWars = (() => {
 
   function heavyBolt(projectile) {
     const key=projectile.sh&&unitKey(projectile.sh);
-    return key==='cw_droideka'||key==='cw_atrt';
+    return key==='cw_droideka'||key==='cw_atrt'||key==='cw_aat';
   }
 
-  return { heavyBolt, registerArmies, registerVisuals, registerVehicleRig, paintWalkerCockpit, hasSaber, fireMovement, armoryTab, drawBlade, installCombat, installTactics, poseDroidAndGuard, guardVisible, drawGuardTrail, drawDamage, drawMarcher, drawDroideka, beginSalvo };
+  return { heavyBolt, registerArmies, registerVisuals, registerVehicleRig, paintWalkerCockpit, paintAat, hasSaber, fireMovement, armoryTab, drawBlade, installCombat, installTactics, poseDroidAndGuard, guardVisible, drawGuardTrail, drawDamage, drawMarcher, drawDroideka, beginSalvo };
 })();

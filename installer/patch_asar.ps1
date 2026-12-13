@@ -158,6 +158,8 @@ function Patch-IndexHtml {
   $Text = Replace-Anchor $Text $anchor ($anchor + 'if(cloneWars.drawMarcher(i,this,o,wo,xo,A$.t)||cloneWars.drawDroideka(i,this,o,wo,xo,A$.t)){Po(i);return;}')
   $anchor = 't.band&&wo(i,c(.95,-2.5),h(.95),c(.1,2.5),h(.1),2,o(t.band),!1),Po(r),Po(i),Po(l)'
   $Text = Replace-Anchor $Text $anchor ($anchor.Replace(',Po(r)', ',cloneWars.drawGuardTrail(i,this,A,o,wo,A$.t),cloneWars.drawDamage(i,this,A,o,xo,A$.t),Po(r)'))
+  $anchor = 'case"skiff":case"slance":{const A=o(e.D&&e.D.palette&&e.D.palette.plasma'
+  $Text = Replace-Anchor $Text $anchor 'case"skiff":case"slance":{if(t.key==="cw_aat"||t.pkey==="cw_aat"){D=cloneWars.paintAat(d,T,S,u,M,o,a,n);break;}const A=o(e.D&&e.D.palette&&e.D.palette.plasma'
   $anchor = 'const bz=.6,Lz=e=>e.T&&"mech"===e.T.vehicle?Dz[e.T.rig]||Dz.std:null;'
   $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVehicleRig(Dz);' + $anchor)
   $anchor = 'Po(S),Po(u),Po(O),e._muz=K||j||'

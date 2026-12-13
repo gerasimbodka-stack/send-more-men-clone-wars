@@ -21,7 +21,7 @@
 - B1s and B2s form separate platoons. A rifle or wrist blaster can fire from any unblocked position, and a unit with a friendly in its firing line sidesteps to get a new angle.
 - Force heroes use their abilities under AI control. Direct control still supports Alt+Q. Deflections use stamina and a front arc.
 
-- The **Vehicles** tab contains Republic Recon with the AT-RT scout walker. The walker is also available as an optional Republic unit. B1 and B2 can fire while advancing.
+- The **Vehicles** tab contains Republic Recon with the AT-RT scout walker. Separatist Armor contains the AAT repulsorlift tank, with a slow main cannon and a close-range coaxial blaster. Both vehicles are also optional units in their parent factions. B1 and B2 can fire while advancing.
 
 ## Install on Windows
 
