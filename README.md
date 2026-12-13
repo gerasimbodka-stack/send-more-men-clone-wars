@@ -9,9 +9,9 @@
 
 - Clone squads spread out on the approach and slow their advance while reloading. B1s maintain more pressure. Support gunners and marksmen hold wider spacing. Player orders and native cover handling take priority.
 - Clone grenadiers carry two frag grenades. AI throws at groups of at least three opponents, checks for nearby friendlies, and limits overlapping throws. Grenades also use the game's native animation and manual controls.
-- Droidekas have a three-legged deployed silhouette, two twin-barrel cannons, a visible shield, and a separate rotating travel form. Their shield drops while rolling.
+- Droidekas fold, roll at 5.6 m/s on open ground, then deploy before activating their shield and firing. Their two twin-barrel cannons alternate sides and occasionally fire together. Rolling contact can damage an enemy, with a cooldown per enemy.
 
-- B1s align their advance with nearby B1s and march in the open under AI control. Their mechanical gait and hip-level rifle stance are distinct from clone infantry.
+- B1s and B2s form ranks in squads of up to 24 and march upright under AI control. B1s carry their rifles near the hips. Dedicated sniper droids can still go prone.
 - Droids show sparks on impact and retain a short-lived glow that cools into a scorch mark. The Jedi and Sith now swing their saber visibly on a successful deflection.
 
 ## Install on Windows
