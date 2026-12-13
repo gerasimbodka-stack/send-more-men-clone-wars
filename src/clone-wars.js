@@ -5,7 +5,7 @@ const cloneWars = (() => {
     ['cw_marksman', 'pulselr', { range: [15, 195], dmg: [46, 60], mag: 10, rate: .5, burst: [1, 2], pause: [.95, 1.4], spread: .006 }],
     ['cw_e5', 'pulse', { range: [0, 115], dmg: [21, 31], mag: 28, rate: .18, burst: [2, 4], pause: [.6, 1.15], spread: .023 }],
     ['cw_b2', 'pulsemg', { range: [0, 110], dmg: [29, 39], mag: 55, rate: .14, burst: [4, 7], pause: [.65, 1.1], spread: .02 }],
-    ['cw_twin', 'pulsemg', { range: [0, 105], dmg: [20, 29], mag: 72, rate: .1, burst: [4, 8], pause: [.7, 1.15], spread: .021 }],
+    ['cw_twin', 'pulsemg', { range: [0, 105], dmg: [20, 29], mag: 80, rate: .082, burst: [6, 9], pause: [.58, .92], spread: .021 }],
     ['cw_e5s', 'pulselr', { range: [15, 175], dmg: [37, 51], mag: 12, rate: .48, burst: [1, 2], pause: [.95, 1.3], spread: .009 }],
   ];
 
@@ -75,15 +75,15 @@ const cloneWars = (() => {
     ], 0);
     armies.cw_cis = army('SEPARATIST DROID ARMY', 'SEPARATISTS', separatists, [
       unit('cw_battle_droid', 'B1 BATTLE DROID', .67, 'front', 'aggressive', b1, 'cw_e5',
-        { hp: 70, spd: 1.04, hunch: .12, leg: 1.12, tw: .72, lw: .72 }),
+        { hp: 88, spd: 1.04, hunch: .12, leg: 1.12, tw: .72, lw: .72 }),
       unit('cw_super_droid', 'B2 SUPER BATTLE DROID', .18, 'second', 'disciplined', b2, 'cw_b2',
-        { hp: 152, spd: .81, sc: 1.12, rad: .49, torso: 1.15, tw: 1.3 },
+        { hp: 172, spd: .81, sc: 1.12, rad: .49, torso: 1.15, tw: 1.3 },
         { helm: '#28282c', cloth: ['#2b2c31'], trousers: ['#222327'], trim: '#c24542' }),
       unit('cw_droid_sniper', 'B1 SNIPER DROID', .09, 'skirm', 'sneaky', b1, 'cw_e5s',
         { hp: 64, spd: 1.05, hunch: .1, leg: 1.12, tw: .72, lw: .72 },
         { helm: '#857b68', trim: '#cd8549' }),
       unit('cw_droideka', 'DROIDEKA', .06, 'second', 'disciplined', 'cw_droideka', 'cw_twin',
-        { hp: 82, spd: .76, sc: 1.12, rad: .49, leg: .69, torso: 1.05, tw: 1.22 },
+        { hp: 140, spd: .76, sc: 1.12, rad: .49, leg: .69, torso: 1.05, tw: 1.22 },
         { helm: '#91765d', cloth: ['#795e47'], trousers: ['#664f40'], trim: '#58d8fd' }),
       { ...sith, count: 0 },
     ], 1);
@@ -111,7 +111,7 @@ const cloneWars = (() => {
       torso: ['...H...','..HDH..','..HTH..','...H...','..DHD..','..DHD..','...D...'],
     },
     cw_adept: {
-      head: ['...DDD..','..DDHDD.','.DDHHHD.','.DHPAPD.','.DHPPHD.','.DDHHDD.','..DDDD..'],
+      head: ['...DDD..','..DDHDD.','.DDHHHD.','.DHPHPD.','.DPPPPD.','.DDHHDD.','..DDDD..'],
       torso: ['.DDDDDD.','DHDHHDHD','DHHDDHHD','.DHDDHD.','.DHHTHD.','.DTATDD.','..DHHDD.'],
     },
     cw_droideka: {
@@ -142,8 +142,8 @@ const cloneWars = (() => {
 
     function colors(convert, pal, model) {
       return {
-        H: convert(model === 'cw_clone' ? '#e1eaf2' : pal.helm), L: convert(model === 'cw_adept' ? '#a2939c' : pal.helmL), D: convert(model === 'cw_adept' ? '#625666' : pal.helmD),
-        A: convert('#29344a'), T: convert(pal.trim), P: convert('#bd8d75'),
+        H: convert(model === 'cw_clone' ? '#e1eaf2' : pal.helm), L: convert(model === 'cw_adept' ? '#a2939c' : pal.helmL), D: convert(model === 'cw_adept' ? '#6a5a66' : pal.helmD),
+        A: convert('#29344a'), T: convert(pal.trim), P: convert('#e6b796'),
       };
     }
 
@@ -205,10 +205,10 @@ const cloneWars = (() => {
   const reflected = [];
   let stamp = -1;
   const heroProfiles = {
-    cw_jedi: { capacity: 100, recharge: 25, delay: .65, cost: 31, interval: .19, arc: Math.cos(65 * Math.PI / 180), color: '#48aaff' },
-    cw_sith: { capacity: 92, recharge: 23, delay: .75, cost: 34, interval: .22, arc: Math.cos(55 * Math.PI / 180), color: '#ff3449' },
+    cw_jedi: { capacity: 112, recharge: 31, delay: .56, cost: 23, interval: .10, arc: Math.cos(74 * Math.PI / 180), color: '#48aaff' },
+    cw_sith: { capacity: 99, recharge: 27, delay: .65, cost: 27, interval: .13, arc: Math.cos(62 * Math.PI / 180), color: '#ff3449' },
   };
-  const shieldProfile = { capacity: 105, recharge: 24, delay: 4, color: '#53dfff' };
+  const shieldProfile = { capacity: 285, recharge: 42, delay: 3.6, color: '#53dfff' };
 
   function charge(unit, profile, now, battleId) {
     let state = energy.get(unit);
@@ -220,6 +220,17 @@ const cloneWars = (() => {
     state.value = Math.min(profile.capacity, state.value + elapsed * profile.recharge);
     state.time = now;
     return state;
+  }
+
+  function armorAgainst(key,shot,front) {
+    if(shot.at||shot.amat||(shot.pen0||0)>=2)return .83;
+    const max=shot.dmax||0;
+    if(key==='cw_super_droid') {
+      if(!shot.plasma&&max<=34&&front>.52)return 0;
+      return front>.44 ? (shot.plasma?.52:.35) : (shot.plasma?.72:.62);
+    }
+    if(key==='cw_droideka')return front>.35?.65:.83;
+    return front>.35?.80:.92;
   }
 
   function installCombat(Unit, battle, spawn, projectiles, flash) {
@@ -268,7 +279,7 @@ const cloneWars = (() => {
         }
         // Under sustained fire the shield cannot immediately flicker back on.
         state.last = current.t;
-      } else if (profile && isBlaster && !shot.cwReflected && !this.sev?.wa && bladeColors[this.weapon] && this.state !== 'act') {
+      } else if (profile && isBlaster && !shot.cwReflected && !this.sev?.wa && bladeColors[this.weapon] && (this.state!=='act'||this.act?.phase!=='act')) {
         const speed = Math.hypot(vx, vz);
         const facing = -vx * Math.cos(this.face) - vz * Math.sin(this.face);
         if (speed > 1e-3 && facing / speed >= profile.arc) {
@@ -277,13 +288,16 @@ const cloneWars = (() => {
             state.value -= profile.cost;
             state.last = current.t;
             const cross = vx * Math.sin(this.face) - vz * Math.cos(this.face);
-            this.cwGuard = { at: current.t, side: Math.abs(cross) > speed * .12 ? Math.sign(cross) : (this.id & 1 ? 1 : -1) };
+            const contactY=Math.max(this.y+.70,Math.min(this.y+1.65,shot.y));
+            this.cwGuard = { at: current.t, height:contactY-this.y, side: Math.abs(cross) > speed * .12 ? Math.sign(cross) : (this.id & 1 ? 1 : -1) };
             this.dirty = true;
-            flash(shot, profile.color, .8);
+            const dx = -vx/speed,dz=-vz/speed;
+            const contact={x:this.x+dx*.7,y:contactY,z:this.z+dz*.7};
+            flash(contact,'#ffffff',1.25);
+            flash(contact,profile.color,1.05);
             if (stamp !== current.n) { reflected.length = 0; stamp = current.n; }
-            const dx = -vx / speed, dz = -vz / speed;
             reflected.push({
-              unit: this, x: shot.x + dx * .8, y: shot.y, z: shot.z + dz * .8,
+              unit: this, x:contact.x+dx*.19,y:contact.y,z:contact.z+dz*.19,
               vx: dx * speed, vy: -vy, vz: dz * speed,
               damage: [shot.dmin * .65, shot.dmax * .65],
             });
@@ -292,6 +306,14 @@ const cloneWars = (() => {
         }
       }
       if (isDroid && isBlaster) scorch();
+      if (isDroid && shot.kind==='ball') {
+        const speed=Math.max(.001,Math.hypot(vx,vz));
+        const frontal=-(vx*Math.cos(this.face)+vz*Math.sin(this.face))/speed;
+        const armor=armorAgainst(key,shot,frontal);
+        if(armor===0) { flash(shot,'#ffb35e',.6); return; }
+        return originalHit.call(this,{ ...shot, dmin:shot.dmin*armor, dmax:shot.dmax*armor,
+          cut:(shot.cut||0)*(key==='cw_super_droid'?.12:.35) },vx,vy,vz);
+      }
       return originalHit.call(this, shot, vx, vy, vz);
     };
 
@@ -650,8 +672,8 @@ const cloneWars = (() => {
   }
 
   function guardVisible(unit, t) {
-    return !!unit.cwGuard && t >= unit.cwGuard.at && t - unit.cwGuard.at < .26 &&
-      !!bladeColors[unit.weapon] && !unit.sev.wa && unit.state !== 'act';
+    return !!unit.cwGuard && t >= unit.cwGuard.at && t - unit.cwGuard.at < .37 &&
+      !!bladeColors[unit.weapon] && !unit.sev.wa;
   }
 
   function poseDroidAndGuard(unit, t) {
@@ -676,13 +698,13 @@ const cloneWars = (() => {
     if (!guardVisible(unit, t)) return;
     const guard = unit.cwGuard;
     const elapsed = t - guard.at;
-    if (elapsed < 0 || elapsed > .26) return;
+    if (elapsed < 0 || elapsed > .37) return;
     const attack = Math.min(1, elapsed / .055);
-    const falloff = Math.min(1, (.26 - elapsed) / .13);
+    const falloff = Math.min(1, (.37 - elapsed) / .18);
     const weight = (.7 + .3 * attack) * falloff;
     const sweep = guard.side > 0 ? -1.9 + attack * 2.4 : .65 - attack * 3.1;
     const x = j.sA[0] + dir * (5 + attack * 6);
-    const y = j.sA[1] - 8 + guard.side * 3 * (1 - 2 * attack);
+    const y = j.sA[1] - 8 + (1.15-guard.height)*10 + guard.side * 3 * (1 - 2 * attack);
     j.hA[0] += (x - j.hA[0]) * weight;
     j.hA[1] += (y - j.hA[1]) * weight;
     j.eA[0] += ((x + j.sA[0]) * .5 - j.eA[0]) * weight;
@@ -696,11 +718,11 @@ const cloneWars = (() => {
   function drawGuardTrail(layer, unit, facing, color, line, t) {
     if (!guardVisible(unit, t)) return;
     const age = t - unit.cwGuard.at;
-    if (age > .15) return;
+    if (age > .23) return;
     const j = unit.j, x = j.hA[0], y = j.hA[1];
     const current = j.wang, direction = unit.cwGuard.side;
-    const dim = unit.weapon === 'cw_jedi_blade' ? '#2676a3' : '#9a3040';
-    for (let i = 1; i <= 2; i++) {
+    const dim = unit.weapon === 'cw_jedi_blade' ? '#50b8e3' : '#ea5366';
+    for (let i = 1; i <= 3; i++) {
       const angle = current - direction * (.13 + i * .20);
       line(layer, x + Math.cos(angle) * facing * 8, y + Math.sin(angle) * 8,
         x + Math.cos(angle) * facing * (17 - i), y + Math.sin(angle) * (17 - i),
@@ -741,7 +763,7 @@ const cloneWars = (() => {
 
   function marchingMuzzle(unit) {
     const pose=marchPose(unit);
-    return unit.L2W(pose.x+unit.dir*(pose.heavy?19:22),pose.floor+(pose.heavy?pose.forearmY:-18));
+    return unit.L2W(pose.x+unit.dir*(pose.heavy?15:22),pose.floor+(pose.heavy?pose.forearmY:-18));
   }
 
   function marchPose(unit) {
@@ -753,7 +775,8 @@ const cloneWars = (() => {
   }
 
   function drawMarcher(layer, unit, color, line, box, t) {
-    if(!rigidDroid(unit)||!unit.alive||unit.down||unit.state==='fall')return false;
+    if(!rigidDroid(unit))return false;
+    if(!unit.alive||unit.down||unit.state==='fall'){drawWreck(layer,unit,color,line,box,t,false);return true;}
     const p=marchPose(unit),dir=unit.dir;
     const root=Math.round(p.x), floor=Math.round(p.floor);
     const paint=(x1,y1,x2,y2,w,c)=>line(layer,root+x1*dir,floor+y1,root+x2*dir,floor+y2,w,color(c),false);
@@ -788,22 +811,28 @@ const cloneWars = (() => {
       pixel(-3,-28,6,4,neutral);
       pixel(-1,-30,2,1,'#e94d48');
       pixel(-4,-21,8,3,plate);
-      paint(4,-30,p.firing?9:5,p.forearmY+1,6,plate);
-      paint(p.firing?9:5,p.forearmY+1,p.firing?17:8,p.forearmY,6,dark);
-      paint(p.firing?9:5,p.forearmY-1,p.firing?17:8,p.forearmY-2,2,edge);
-      pixel(p.firing?16:7,p.forearmY-1,3,3,'#15141a');
-      if(p.firing&&(unit.flash||unit.rec>.8))pixel(19,p.forearmY-1,2,2,'#ff553f');
+      paint(4,-29,p.firing?8:5,p.forearmY+1,5,plate);
+      pixel(p.firing?7:4,p.forearmY,2,3,dark);
+      paint(p.firing?8:5,p.forearmY+1,p.firing?14:7,p.forearmY,4,plate);
+      paint(p.firing?9:5,p.forearmY-1,p.firing?14:7,p.forearmY-1,1,edge);
+      pixel(p.firing?14:7,p.forearmY-1,2,2,'#15141a');
+      if(p.firing&&(unit.flash||unit.rec>.8))pixel(16,p.forearmY-1,2,2,'#ff553f');
     }else{
       paint(-4,-31,-6,-23,3,neutral);
       paint(-6,-23,1,-19,2,plate);
       paint(-2,-30,-1,-18,5,plate);
       paint(-1,-28,1,-24,2,light);
       paint(-2,-20,2,-20,4,neutral);
-      paint(-2,-31,-1,-37,2,dark);
-      paint(-3,-38,3,-37,4,plate);
-      paint(2,-37,6,-34,4,light);
-      pixel(2,-36,3,1,dark);
-      pixel(5,-35,1,1,'#d7b26f');
+      paint(-2,-29,-1,-35,2,dark);
+      pixel(-3,-42,5,2,light);
+      pixel(-4,-40,7,3,plate);
+      pixel(-3,-39,3,2,light);
+      pixel(1,-39,4,3,plate);
+      pixel(3,-37,4,2,light);
+      pixel(2,-36,2,1,dark);
+      pixel(4,-35,4,2,plate);
+      pixel(7,-34,2,1,edge);
+      pixel(6,-35,1,1,'#64372a');
       paint(2,-29,5,-22,2,plate);
       paint(5,-22,p.firing?10:7,-19,2,light);
       const barrel=p.firing?21:17;
@@ -817,6 +846,56 @@ const cloneWars = (() => {
     return true;
   }
 
+  function drawWreck(layer,unit,color,line,box,t,heavyShell) {
+    const x=chassisCenter??unit.j.hip[0], y=chassisGround??Math.max(unit.j.fF[1],unit.j.fN[1]);
+    const dir=unit.dir, heavy=unitKey(unit)==='cw_super_droid';
+    const paint=(x1,y1,x2,y2,w,c)=>line(layer,x+x1*dir,y+y1,x+x2*dir,y+y2,w,color(c),false);
+    const pixel=(dx,dy,w,h,c)=>box(layer,x+(dir>0?dx:-dx-w+1),y+dy,w,h,color(c),false);
+    const metal=heavyShell?'#8f634d':heavy?'#343539':'#a78d65';
+    const light=heavyShell?'#b98b60':heavy?'#5c5b61':'#c6af82';
+    const dark=heavyShell?'#503c36':heavy?'#242329':'#574838';
+    paint(-15,-1,-5,-5,3,dark);
+    paint(-11,-1,3,-2,2,metal);
+    paint(-6,-5,heavyShell?9:6,-4,heavyShell?8:heavy?6:4,metal);
+    paint(-5,-7,4,-7,2,light);
+    paint(6,-4,13,-1,3,dark);
+    paint(3,-3,14,-4,2,metal);
+    pixel(7,-5,4,3,light);
+    pixel(10,-6,2,1,'#aa4b37');
+    if(heavyShell){
+      paint(-9,-7,-5,-10,3,metal);
+      paint(-5,-10,4,-11,3,light);
+      paint(4,-11,9,-7,3,metal);
+    }
+    const age=t-(unit.cwHot?.at(-1)?.t??-Infinity);
+    if(age<.75)pixel(2,-6,2,1,age<.3?'#ffc278':'#a04432');
+  }
+
+  const shellRows = [
+    '.......ddddddd.......','.....ddmmmmmmmdd.....','....dmmhhhhhmmsmd....',
+    '...dmmhhssshmsssmmd...','..dmmhsdddhsmdsssmmd..','.dmmsddtddhsdmddssmmd.',
+    '.dmshdtdddhsdmddhsmmd.','dmshdtdddmmsmmddhsmmd','dmshddmmdmssmhddhsmmd',
+    'dmshddmhdmsshhddhssmd','dmsshdmddmsshhddhsmmd','dmmsdddddmmshhddhsmmd',
+    '.dmmsddddmmshdttsmmd.','.dmmhsddmmshddssmmmd.','..dmmhhmmsmhhssmmmd..',
+    '...dmmmhhmmsssmmmd...','....ddmmmmmmmmmdd....','......ddddddddd......',
+  ];
+  const shellColors = { d:'#463332',m:'#84614e',h:'#bc9068',s:'#9c755d',t:'#dcaa67' };
+  const shellFrames = Array.from({length:16},(_,frame)=>{
+    const angle=frame*Math.PI/8, cs=Math.cos(angle),sn=Math.sin(angle);
+    const pixels=[];
+    for(let y=-12;y<=12;y++) {
+      let start=-12, previous;
+      for(let x=-12;x<=13;x++){
+        const row=shellRows[Math.round(y*cs-x*sn+8.5)];
+        const swatch=x<13 ? shellColors[row?.[Math.round(x*cs+y*sn+10)]] : undefined;
+        if(swatch===previous)continue;
+        if(previous)pixels.push([start,y,x-start,previous]);
+        start=x;previous=swatch;
+      }
+    }
+    return pixels;
+  });
+
   function shieldAmount(unit,t) {
     const state=energy.get(unit);
     if(!state)return shieldProfile.capacity;
@@ -825,7 +904,8 @@ const cloneWars = (() => {
   }
 
   function drawDroideka(layer, unit, color, line, box, t) {
-    if ((unit.T.pkey || unit.T.key) !== 'cw_droideka' || !unit.alive || unit.down) return false;
+    if(unitKey(unit)!=='cw_droideka')return false;
+    if(!unit.alive||unit.down){drawWreck(layer,unit,color,line,box,t,true);return true;}
     const roll = unit.cwRoll || 0, dir = unit.dir, j = unit.j;
     const x = Math.round(chassisCenter??j.hip[0]), base = Math.round(chassisGround??Math.max(j.fF[1], j.fN[1]));
     const deployed = 1 - roll;
@@ -834,22 +914,9 @@ const cloneWars = (() => {
     const pixel = (dx,dy,w,h,c) => box(layer,x + (dir > 0 ? dx : -dx - w + 1),y + dy,w,h,color(c),false);
 
     if (roll > .7) {
-      const phase = (unit.cwWheel || 0) * Math.PI * 2;
-      for (let i = 0; i < 14; i++) {
-        const a = i / 14 * Math.PI * 2, b = (i + 1) / 14 * Math.PI * 2;
-        paint(Math.cos(a)*9,Math.sin(a)*8,Math.cos(b)*9,Math.sin(b)*8,4,
-          Math.cos(a - phase) > .3 ? '#c09871' : '#735a4b');
-      }
-      pixel(-6,-4,12,8,'#3b3435');
-      pixel(-5,-6,10,12,'#58433d');
-      for (let i = 0; i < 3; i++) {
-        const a = phase + i * Math.PI * 2 / 3;
-        const u=Math.cos(a), v=Math.sin(a);
-        paint(-v*4,u*4,u*6-v*4,v*5+u*4,4,'#84634e');
-        paint(u*2-v*4,v*2+u*4,u*7-v*4,v*6+u*4,1,'#b8916b');
-      }
-      pixel(-2,-2,4,4,'#352f33');
-      pixel(-1,-1,2,2,'#9b795a');
+      const frame=Math.floor((unit.cwWheel||0)*16)%16;
+      for(const [sx,sy,width,ink] of shellFrames[frame])pixel(sx,sy,width,1,ink);
+      paint(-7,10,5,10,1,'#4d3832');
     } else {
       const stride = (unit.cwWheel || 0) * Math.PI * 2;
       for (const [i, foot] of [-11, -2, 11].entries()) {
@@ -883,7 +950,7 @@ const cloneWars = (() => {
     const pulse=age>=0&&age<.38 ? 1-age/.38 : 0;
     const breaking=pulse>0&&impact.broken;
     if ((droidekaReady(unit) && stored > 1)||breaking) {
-      const cy=1, rim=stored<26?'#3b7697':'#4bb7dc';
+      const cy=1, rim=stored<65?'#3b7697':'#4bb7dc';
       const arc=(a,b,rx,ry,c,w=1)=>paint(Math.cos(a)*rx,cy+Math.sin(a)*ry,Math.cos(b)*rx,cy+Math.sin(b)*ry,w,c);
       const expansion=breaking?age/.38*5:0;
       for(let i=0;i<32;i++){
@@ -912,5 +979,7 @@ const cloneWars = (() => {
     return true;
   }
 
-  return { registerArmies, registerVisuals, armoryTab, drawBlade, installCombat, installTactics, poseDroidAndGuard, guardVisible, drawGuardTrail, drawDamage, drawMarcher, drawDroideka, beginSalvo };
+  function heavyBolt(projectile) { return projectile.sh && unitKey(projectile.sh)==='cw_droideka'; }
+
+  return { heavyBolt, registerArmies, registerVisuals, armoryTab, drawBlade, installCombat, installTactics, poseDroidAndGuard, guardVisible, drawGuardTrail, drawDamage, drawMarcher, drawDroideka, beginSalvo };
 })();
