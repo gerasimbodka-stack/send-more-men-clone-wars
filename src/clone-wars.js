@@ -345,7 +345,7 @@ const cloneWars = (() => {
       const current = battle();
       const key = this.T.pkey || this.T.key;
       const profile = formations[key];
-      if (!profile || current.phase !== 'fight' || this.cmdG?.ord || this === controlled() || this.down || this.gone) {
+      if (!profile || current.phase !== 'fight' || this.cmdG?.ord || controlled(this) || this.down || this.gone) {
         return originalAi.call(this, dt);
       }
       const grenades = key === 'cw_grenadier' ? this.nades : 0;

@@ -13,8 +13,8 @@
 
 ## Install on Windows
 
-1. Close the game and extract the ZIP outside the Steam game folder.
-2. Run `install_mod.bat`. The installer detects the Steam folder or asks for its path. It can upgrade earlier Clone Wars builds using the existing vanilla backup. For a different script mod, uninstall it before installing Clone Wars.
+1. Close the game.
+2. [Download and run the auto-installer](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat). For a manual install, extract the release source ZIP and run `install_mod.bat`. The installer detects the Steam folder or asks for its path. It can upgrade earlier Clone Wars builds using the existing vanilla backup. For a different script mod, uninstall it before installing Clone Wars.
 3. Launch through Steam. Open **Custom Battle**, then **Change Army** to find both tabs.
 
 Run `uninstall_mod.bat` to restore the saved original archive. This package supports local Custom Battle on the tested Steam build. A future game update may require a new patch.

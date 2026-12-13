@@ -152,7 +152,7 @@ function Patch-IndexHtml {
   $Text = Replace-Anchor $Text $anchor ($modSource + [char]10 + 'cloneWars.registerArmies(xt,Ft,Gt);' + $anchor)
 
   $anchor = 'const lte=["line","column","wedge","loose","horns","schiltron"],Ete=Object.keys(xt).filter(q)'
-  $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>TO(p.x,p.y,p.z,hz({bolt:c}).c,2.4,.16,r));cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,()=>$h);'
+  $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>TO(p.x,p.y,p.z,hz({bolt:c}).c,2.4,.16,r));'
   $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVisuals(dh,Th,Uh,td,oh,rh,xo);' + $combat + $anchor)
   $anchor = 'finally{Ha(),hCe.on&&('
   $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();Ha(),hCe.on&&('
@@ -163,7 +163,10 @@ function Patch-IndexHtml {
   $anchor = 'Ute=e=>e.custom?"custom":Cte[e.key]||e.era||"medieval";'
   $Text = Replace-Anchor $Text $anchor 'Ute=e=>cloneWars.armoryTab(e.key)||(e.custom?"custom":Cte[e.key]||e.era||"medieval");'
   $anchor = 'const BAe=e=>Un(e,xt[e],C0e(e)),yAe=["custom","workshop",...Ln.map(e=>e.k),"other"]'
-  return (Replace-Anchor $Text $anchor 'const BAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],C0e(e)),yAe=["custom","workshop","star wars","force heroes",...Ln.map(e=>e.k),"other"]')
+  $Text = Replace-Anchor $Text $anchor 'const BAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],C0e(e)),yAe=["custom","workshop","star wars","force heroes",...Ln.map(e=>e.k),"other"]'
+  $anchor = 'window.__dbg.knobs={grade:US,lod:TLe,grass:e=>CLe=e,fit:I5};'
+  $tactics = 'cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,u=>u===$h||!!_U(u)||!!u.fireFlee||u.morS==="broken");'
+  return (Replace-Anchor $Text $anchor ($tactics + $anchor))
 }
 Write-Host "Patching app.asar from app.asar.bak..."
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
