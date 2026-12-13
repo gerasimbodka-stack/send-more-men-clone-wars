@@ -152,14 +152,20 @@ function Patch-IndexHtml {
   $Text = Replace-Anchor $Text $anchor ($modSource + [char]10 + 'cloneWars.registerArmies(xt,Ft,Gt);' + $anchor)
 
   $anchor = 'const lte=["line","column","wedge","loose","horns","schiltron"],Ete=Object.keys(xt).filter(q)'
-  $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>{const ink=hz({bolt:c});TO(p.x,p.y,p.z,ink.c,2.4,.16,r);for(let i=0;i<5;i++)aS(p.x,p.y,p.z,Math.cos(i*2.4)*2,1+i*.7,Math.sin(i*2.4)*2,.075,i%2?ink.c:ink.l,.22,2)});'
+  $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>{const ink=hz({bolt:c});TO(p.x,p.y,p.z,ink.c,2.8,.18,r);for(let i=0;i<6;i++)aS(p.x,p.y,p.z,Math.cos(i*2.4)*2,1+i*.7,Math.sin(i*2.4)*2,.075,i%2?ink.c:ink.l,.22,2)});'
   $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVisuals(dh,Th,Uh,td,oh,rh,xo,Bh,Cc,kc-1);' + $combat + $anchor)
   $anchor = 'draw(){const e=this.j,t=this.pal,A=this.dir,n=this.sev,a=this.G;Ad=this.flash>0,c2=t,this.cwO=null;const o=nd,s=vi(this),r=yo(Co),i=yo(Uo),l=yo(Bo);'
   $Text = Replace-Anchor $Text $anchor ($anchor + 'if(cloneWars.drawMarcher(i,this,o,wo,xo,A$.t)||cloneWars.drawDroideka(i,this,o,wo,xo,A$.t)){Po(i);return;}')
   $anchor = 't.band&&wo(i,c(.95,-2.5),h(.95),c(.1,2.5),h(.1),2,o(t.band),!1),Po(r),Po(i),Po(l)'
   $Text = Replace-Anchor $Text $anchor ($anchor.Replace(',Po(r)', ',cloneWars.drawGuardTrail(i,this,A,o,wo,A$.t),cloneWars.drawDamage(i,this,A,o,xo,A$.t),Po(r)'))
+  $anchor = 'const bz=.6,Lz=e=>e.T&&"mech"===e.T.vehicle?Dz[e.T.rig]||Dz.std:null;'
+  $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVehicleRig(Dz);' + $anchor)
+  $anchor = 'Po(S),Po(u),Po(O),e._muz=K||j||'
+  $Text = Replace-Anchor $Text $anchor ('"cw_atrt"===t.rig&&!a&&cloneWars.paintWalkerCockpit(O,I,s,y),'+$anchor)
+  $anchor = 'case"act":this.updAct(e),this.act.A.missile&&Aye(this)&&twe(this)?t=nwe(this)'
+  $Text = Replace-Anchor $Text $anchor 'case"act":this.updAct(e),(t=cloneWars.fireMovement(this,A$.t))?t:this.act.A.missile&&Aye(this)&&twe(this)?t=nwe(this)'
   $anchor = 'if(Xc=this.clubKit,1!==Nwe(this)||'
-  $Text = Replace-Anchor $Text $anchor 'if(Xc=this.clubKit,cloneWars.guardVisible(this,A$.t)||1!==Nwe(this)||'
+  $Text = Replace-Anchor $Text $anchor 'if(Xc=this.clubKit,cloneWars.hasSaber(this)||1!==Nwe(this)||'
   $anchor = 'finally{Ha(),hCe.on&&('
   $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();cloneWarsForce();Ha(),hCe.on&&('
   $anchor = 'c=A[2];for(let A=0;A<(t.pellets||1);A++){let n=e.dx,a=e.dz,o=i;'
@@ -171,11 +177,11 @@ function Patch-IndexHtml {
   $anchor = 'case"sword":$c(e,-3,0,1,0,2,s("#4a3020"))'
   $Text = Replace-Anchor $Text $anchor ('case"cw_jedi_blade":case"cw_sith_blade":cloneWars.drawBlade(e,t,s,$c);break;' + $anchor)
   $anchor = '"modern","horror","fantasy","scifi","misc"],hte=300'
-  $Text = Replace-Anchor $Text $anchor '"modern","horror","fantasy","scifi","star wars","force heroes","misc"],hte=300'
+  $Text = Replace-Anchor $Text $anchor '"modern","horror","fantasy","scifi","star wars","force heroes","vehicles","misc"],hte=300'
   $anchor = 'Ute=e=>e.custom?"custom":Cte[e.key]||e.era||"medieval";'
   $Text = Replace-Anchor $Text $anchor 'Ute=e=>cloneWars.armoryTab(e.key)||(e.custom?"custom":Cte[e.key]||e.era||"medieval");'
   $anchor = 'const BAe=e=>Un(e,xt[e],C0e(e)),yAe=["custom","workshop",...Ln.map(e=>e.k),"other"]'
-  $Text = Replace-Anchor $Text $anchor 'const BAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],C0e(e)),yAe=["custom","workshop","star wars","force heroes",...Ln.map(e=>e.k),"other"]'
+  $Text = Replace-Anchor $Text $anchor 'const BAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],C0e(e)),yAe=["custom","workshop","star wars","force heroes","vehicles",...Ln.map(e=>e.k),"other"]'
   $anchor = 'window.__dbg.knobs={grade:US,lod:TLe,grass:e=>CLe=e,fit:I5};'
   $tactics = 'void 0;const cloneWarsForce=cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,u=>u===$h||!!_U(u)||!!u.fireFlee||u.morS==="broken",()=>Db,()=>$h,(u,v,c,k)=>{const ink=hz({bolt:c});TO(v.x,v.y+1,v.z,ink.c,2.4,.25,5);if(k==="lightning"){for(let i=1;i<=6;i++){const f=i/7;aS(u.x+(v.x-u.x)*f,u.y+1.25+(v.y-u.y)*f,u.z+(v.z-u.z)*f,Math.cos(i*2.4)*.7,.3,Math.sin(i*2.4)*.7,.14,i%2?ink.c:ink.l,.24,2)}Yee.at("ehit",v.x,v.y+1,v.z,.45,.6)}},Ld,jQ);const cloneWarsSolve=Kb.prototype.solve;Kb.prototype.solve=function(){const r=cloneWarsSolve.call(this);cloneWars.poseDroidAndGuard(this,A$.t);return r;};'
   return (Replace-Anchor $Text $anchor ($tactics + $anchor))
