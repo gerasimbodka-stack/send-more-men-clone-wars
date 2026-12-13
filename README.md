@@ -5,13 +5,13 @@
 - **Star Wars** contains the Galactic Republic and Separatist Droid Army. Clone and B1 sprites have updated helmet and armor details. Republic blasters fire blue bolts, Separatist blasters fire red.
 - **Force Heroes** contains the Jedi Order and Sith Order. Each starts with one original hero. In a regular faction, add its hero using the unit count control. During battle use **MAN VIEW** or hover the hero and press **F** to control them directly.
 - A hero can reflect blaster fire coming from the front if their weapon arm is intact and they are free to defend. Repeated fire exhausts their focus, while attacks from outside the guard arc land normally. Focus returns after a brief break. A reflected bolt cannot be reflected again.
-- The **Droideka** carries twin blasters and a rechargeable projectile shield. Damage above the shield's remaining capacity reaches the droid. Sustained hits keep the shield down. Melee bypasses the shield.
+- The **Droideka** carries twin blasters and a rechargeable projectile shield. The shield absorbs the strike that breaks it. Further hits reach the droid. Shield hits pulse along the bubble rim. Sustained hits delay recharge, and melee bypasses the shield.
 
 - Clone squads spread out on the approach and slow their advance while reloading. B1s maintain more pressure. Support gunners and marksmen hold wider spacing. Player orders and native cover handling take priority.
 - Clone grenadiers carry two frag grenades. AI throws at groups of at least three opponents, checks for nearby friendlies, and limits overlapping throws. Grenades also use the game's native animation and manual controls.
-- Droidekas fold, roll at 5.6 m/s on open ground, then deploy before activating their shield and firing. Their two twin-barrel cannons alternate sides and occasionally fire together. Rolling contact can damage an enemy, with a cooldown per enemy.
+- Droidekas fold, roll at 6.5 m/s on open ground, then deploy before activating their shield and firing. Their two twin-barrel cannons alternate sides and occasionally fire together. Rolling contact can damage an enemy, with a cooldown per enemy.
 
-- B1s and B2s form ranks in squads of up to 24 and march upright under AI control. B1s carry their rifles near the hips. Dedicated sniper droids can still go prone.
+- B1s and B2s form ranks in squads of up to 24 and march upright under AI control. B1s carry their rifles near the hips, while charcoal-armored B2s raise their integrated forearm blaster to fire. Dedicated sniper droids can still go prone.
 - Droids show sparks on impact and retain a short-lived glow that cools into a scorch mark. The Jedi and Sith now swing their saber visibly on a successful deflection.
 
 ## Install on Windows

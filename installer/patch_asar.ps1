@@ -153,9 +153,9 @@ function Patch-IndexHtml {
 
   $anchor = 'const lte=["line","column","wedge","loose","horns","schiltron"],Ete=Object.keys(xt).filter(q)'
   $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>{const ink=hz({bolt:c});TO(p.x,p.y,p.z,ink.c,2.4,.16,r);for(let i=0;i<5;i++)aS(p.x,p.y,p.z,Math.cos(i*2.4)*2,1+i*.7,Math.sin(i*2.4)*2,.075,i%2?ink.c:ink.l,.22,2)});'
-  $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVisuals(dh,Th,Uh,td,oh,rh,xo,Bh);' + $combat + $anchor)
+  $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVisuals(dh,Th,Uh,td,oh,rh,xo,Bh,Cc,kc-1);' + $combat + $anchor)
   $anchor = 'draw(){const e=this.j,t=this.pal,A=this.dir,n=this.sev,a=this.G;Ad=this.flash>0,c2=t,this.cwO=null;const o=nd,s=vi(this),r=yo(Co),i=yo(Uo),l=yo(Bo);'
-  $Text = Replace-Anchor $Text $anchor ($anchor + 'if(cloneWars.drawDroideka(i,this,o,wo,xo,A$.t)){Po(i);return;}')
+  $Text = Replace-Anchor $Text $anchor ($anchor + 'if(cloneWars.drawMarcher(i,this,o,wo,xo,A$.t)||cloneWars.drawDroideka(i,this,o,wo,xo,A$.t)){Po(i);return;}')
   $anchor = 't.band&&wo(i,c(.95,-2.5),h(.95),c(.1,2.5),h(.1),2,o(t.band),!1),Po(r),Po(i),Po(l)'
   $Text = Replace-Anchor $Text $anchor ($anchor.Replace(',Po(r)', ',cloneWars.drawGuardTrail(i,this,A,o,wo,A$.t),cloneWars.drawDamage(i,this,A,o,xo,A$.t),Po(r)'))
   $anchor = 'if(Xc=this.clubKit,1!==Nwe(this)||'
