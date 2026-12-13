@@ -152,8 +152,14 @@ function Patch-IndexHtml {
   $Text = Replace-Anchor $Text $anchor ($modSource + [char]10 + 'cloneWars.registerArmies(xt,Ft,Gt);' + $anchor)
 
   $anchor = 'const lte=["line","column","wedge","loose","horns","schiltron"],Ete=Object.keys(xt).filter(q)'
-  $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>TO(p.x,p.y,p.z,hz({bolt:c}).c,2.4,.16,r));'
-  $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVisuals(dh,Th,Uh,td,oh,rh,xo);' + $combat + $anchor)
+  $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>{const ink=hz({bolt:c});TO(p.x,p.y,p.z,ink.c,2.4,.16,r);for(let i=0;i<5;i++)aS(p.x,p.y,p.z,Math.cos(i*2.4)*2,1+i*.7,Math.sin(i*2.4)*2,.075,i%2?ink.c:ink.l,.22,2)});'
+  $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVisuals(dh,Th,Uh,td,oh,rh,xo,Bh);' + $combat + $anchor)
+  $anchor = 'draw(){const e=this.j,t=this.pal,A=this.dir,n=this.sev,a=this.G;Ad=this.flash>0,c2=t,this.cwO=null;const o=nd,s=vi(this),r=yo(Co),i=yo(Uo),l=yo(Bo);'
+  $Text = Replace-Anchor $Text $anchor ($anchor + 'if(cloneWars.drawDroideka(i,this,o,wo,xo,A$.t)){Po(i);return;}')
+  $anchor = 't.band&&wo(i,c(.95,-2.5),h(.95),c(.1,2.5),h(.1),2,o(t.band),!1),Po(r),Po(i),Po(l)'
+  $Text = Replace-Anchor $Text $anchor ($anchor.Replace(',Po(r)', ',cloneWars.drawGuardTrail(i,this,A,o,wo,A$.t),cloneWars.drawDamage(i,this,A,o,xo,A$.t),Po(r)'))
+  $anchor = 'if(Xc=this.clubKit,1!==Nwe(this)||'
+  $Text = Replace-Anchor $Text $anchor 'if(Xc=this.clubKit,cloneWars.guardVisible(this,A$.t)||1!==Nwe(this)||'
   $anchor = 'finally{Ha(),hCe.on&&('
   $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();Ha(),hCe.on&&('
   $anchor = 'case"sword":$c(e,-3,0,1,0,2,s("#4a3020"))'
@@ -165,7 +171,7 @@ function Patch-IndexHtml {
   $anchor = 'const BAe=e=>Un(e,xt[e],C0e(e)),yAe=["custom","workshop",...Ln.map(e=>e.k),"other"]'
   $Text = Replace-Anchor $Text $anchor 'const BAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],C0e(e)),yAe=["custom","workshop","star wars","force heroes",...Ln.map(e=>e.k),"other"]'
   $anchor = 'window.__dbg.knobs={grade:US,lod:TLe,grass:e=>CLe=e,fit:I5};'
-  $tactics = 'cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,u=>u===$h||!!_U(u)||!!u.fireFlee||u.morS==="broken");'
+  $tactics = 'cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,u=>u===$h||!!_U(u)||!!u.fireFlee||u.morS==="broken");const cloneWarsSolve=Kb.prototype.solve;Kb.prototype.solve=function(){const r=cloneWarsSolve.call(this);cloneWars.poseDroidAndGuard(this,A$.t);return r;};'
   return (Replace-Anchor $Text $anchor ($tactics + $anchor))
 }
 Write-Host "Patching app.asar from app.asar.bak..."

@@ -124,13 +124,7 @@ const cloneWars = (() => {
     },
   };
 
-  const wheel = [
-    ['..DDDDD..','.DLHLHLD.','DHDDTDDHD','DHTDH DTHD','DHDDTDDHD','.DLHLHLD.','..DDDDD..'],
-    ['..DDDDD..','.DHLHLHD.','DLDDTDDLD','DHDHTHDHD','DLDDTDDLD','.DHLHLHD.','..DDDDD..'],
-    ['..DDDDD..','.DLHLHLD.','DHTDDDLHD','DHDHTHDHD','DH LDDTDHD','.DLHLHLD.','..DDDDD..'],
-  ].map(frame => frame.map(row => row.replaceAll(' ', '')));
-
-  function registerVisuals(heads, torsos, guns, held, grip, muzzle, rectangle) {
+  function registerVisuals(heads, torsos, guns, held, grip, muzzle, rectangle, gunStrokes) {
     function drawRow(row, color, mirror, left, y, layer) {
       for (let x = 0; x < row.length;) {
         const symbol = row[x];
@@ -158,22 +152,30 @@ const cloneWars = (() => {
       heads[id].full = true;
       torsos[id] = (layer, x, y, pal, pose, convert, soldier) => {
         const color = colors(convert, pal);
-        const travel = id === 'cw_droideka' ? soldier.cwRoll || 0 : 0;
-        if (travel > .68) {
-          const frame = wheel[Math.floor((soldier.cwWheel || 0) * wheel.length) % wheel.length];
-          const origin = pose.hip;
-          frame.forEach((row, i) => drawRow(row, color, soldier.dir < 0, Math.round(origin[0] - 4.5), Math.round(origin[1] - 8 + i), layer));
-          return;
-        }
         sprite.torso.forEach((row, i) => {
           const t = 1 - i / (sprite.torso.length - 1);
-          drawRow(row, color, soldier.dir < 0, Math.round(x(t, 0) - row.length / 2), Math.round(y(t) + travel * t * 5), layer);
+          drawRow(row, color, soldier.dir < 0, Math.round(x(t, 0) - row.length / 2), Math.round(y(t)), layer);
         });
       };
     }
 
     for (const [id, base] of weapons) {
-      guns[id] = guns[base];
+      if (id === 'cw_twin') {
+        guns[id] = guns[base];
+      } else {
+        const long = base === 'pulselr', heavy = base === 'pulsemg';
+        guns[id] = (layer, x, y, dx, dy, convert, dir) => {
+          const line = gunStrokes(x, y, dx, dy, convert, dir, layer);
+          line(-7, 1, -3, 0, heavy ? 4 : 3, '#22252b');
+          line(-3, 0, 7, 0, heavy ? 4 : 3, '#2e343b');
+          line(-2, -1, 6, -1, 1, '#555d65', false);
+          line(6, 0, long ? 18 : heavy ? 15 : 12, 0, 2, '#1c2026');
+          line(5, 1, long ? 15 : 10, 1, 1, '#747980', false);
+          line(1, 1, -1, 4, 2, '#171b20');
+          if (long) line(0, -3, 6, -3, 2, '#333943');
+          if (heavy) line(5, 2, 8, 3, 3, '#3a4046');
+        };
+      }
       held[id] = held[base];
       grip[id] = grip[base];
       muzzle[id] = muzzle[base];
@@ -224,25 +226,32 @@ const cloneWars = (() => {
       const key = this.T.pkey || this.T.key;
       const profile = heroProfiles[key];
       const isBlaster = shot.kind === 'ball' && shot.plasma;
+      const isDroid = key === 'cw_battle_droid' || key === 'cw_droid_sniper' || key === 'cw_super_droid' || key === 'cw_droideka';
+      const scorch = () => {
+        markImpact(this, shot, current.t);
+        flash(shot, '#ff941f', .38);
+      };
       const isShield = key === 'cw_droideka' && shot.kind === 'ball';
-      if (current.phase !== 'fight' || !this.alive || this.down || this.gone || (!isShield && !profile)) {
+      if (current.phase !== 'fight' || !this.alive || this.down || this.gone || (!isShield && !profile && !isDroid)) {
         return originalHit.call(this, shot, vx, vy, vz);
       }
-      if (isShield) {
+      if (isShield && (this.cwRoll || 0) < .35) {
         const state = charge(this, shieldProfile, current.t, current.n);
         if (state.value > 0) {
           const incoming = Math.max(1, (shot.dmin + shot.dmax) * .5);
           const absorbed = Math.min(incoming, state.value);
           state.value -= absorbed;
           state.last = current.t;
+          this.cwPaintUntil = current.t + .2;
           flash(shot, shieldProfile.color, 1.35);
           if (absorbed === incoming) return;
+          if (isBlaster) scorch();
           const remainder = 1 - absorbed / incoming;
           return originalHit.call(this, { ...shot, dmin: shot.dmin * remainder, dmax: shot.dmax * remainder }, vx, vy, vz);
         }
         // Under sustained fire the shield cannot immediately flicker back on.
         state.last = current.t;
-      } else if (isBlaster && !shot.cwReflected && !this.sev?.wa && bladeColors[this.weapon] && this.state !== 'act') {
+      } else if (profile && isBlaster && !shot.cwReflected && !this.sev?.wa && bladeColors[this.weapon] && this.state !== 'act') {
         const speed = Math.hypot(vx, vz);
         const facing = -vx * Math.cos(this.face) - vz * Math.sin(this.face);
         if (speed > 1e-3 && facing / speed >= profile.arc) {
@@ -250,6 +259,9 @@ const cloneWars = (() => {
           if (state.value >= profile.cost && current.t - state.last >= profile.interval) {
             state.value -= profile.cost;
             state.last = current.t;
+            const cross = vx * Math.sin(this.face) - vz * Math.cos(this.face);
+            this.cwGuard = { at: current.t, side: Math.abs(cross) > speed * .12 ? Math.sign(cross) : (this.id & 1 ? 1 : -1) };
+            this.dirty = true;
             flash(shot, profile.color, .8);
             if (stamp !== current.n) { reflected.length = 0; stamp = current.n; }
             const dx = -vx / speed, dz = -vz / speed;
@@ -262,6 +274,7 @@ const cloneWars = (() => {
           }
         }
       }
+      if (isDroid && isBlaster) scorch();
       return originalHit.call(this, shot, vx, vy, vz);
     };
 
@@ -296,23 +309,45 @@ const cloneWars = (() => {
   function installTactics(Unit, battle, nearby, canSee, grenadeSafe, controlled) {
     const originalAi = Unit.prototype.ai;
     const originalFeet = Unit.prototype.updFeet;
+    const originalMuzzle = Unit.prototype.muzzleWorld;
+    Unit.prototype.muzzleWorld = function (out) {
+      const result = originalMuzzle.call(this, out);
+      if ((this.T.pkey || this.T.key) !== 'cw_droideka' || !this.alive || this.down) return result;
+      const frame = Math.floor(battle().t * 13 + this.id) & 3;
+      const base = Math.max(this.j.fF[1], this.j.fN[1]);
+      const origin = this.L2W(this.j.hip[0] + this.dir * 12, base - 18 + [-4, -2, 2, 4][frame]);
+      result[0] = origin[0];
+      result[1] = origin[1];
+      result[2] = origin[2];
+      return result;
+    };
     const plans = new WeakMap();
     let grenadeZones = new Map(), zoneBattle = -1;
+    const findCover = Unit.prototype.findCover;
+    Unit.prototype.findCover = function (...args) {
+      if ((this.T.pkey || this.T.key) === 'cw_battle_droid' && !controlled(this)) return;
+      return findCover.apply(this, args);
+    };
 
     function scan(unit, target, profile, now) {
       let side = (unit.id & 1) === 0 ? 1 : -1;
       const dx = target.x - unit.x, dz = target.z - unit.z;
       const distance = Math.hypot(dx, dz) || 1;
-      let left = 0, right = 0;
+      let left = 0, right = 0, rowDepth = 0, rowWeight = 0;
       for (const ally of nearby(unit.x, unit.z, profile.spacing, unit.team)) {
         if (ally === unit || ally.team !== unit.team || !ally.active()) continue;
         const along = (ally.x - unit.x) * -dz + (ally.z - unit.z) * dx;
         const weight = 1 - Math.min(1, Math.hypot(ally.x - unit.x, ally.z - unit.z) / profile.spacing);
         if (along < 0) left += weight;
         else right += weight;
+        if ((ally.T.pkey || ally.T.key) === 'cw_battle_droid') {
+          const depth = ((ally.x - unit.x) * dx + (ally.z - unit.z) * dz) / distance;
+          rowDepth += depth * weight;
+          rowWeight += weight;
+        }
       }
       if (Math.abs(left - right) > .3) side = left < right ? -1 : 1;
-      const state = { target, side, next: now + .32 + (unit.id % 7) * .022 };
+      const state = { target, side, depth: rowWeight ? rowDepth / rowWeight : 0, next: now + .32 + (unit.id % 7) * .022 };
       plans.set(unit, state);
       return state;
     }
@@ -374,6 +409,13 @@ const cloneWars = (() => {
       if (toward < .45) return movement;
 
       const lateral = profile.advance * plan.side * (this.supp > .55 ? 1.3 : 1);
+      if (key === 'cw_battle_droid') {
+        const pace = Math.max(.60, Math.min(1.12, .88 + plan.depth * .10));
+        const spacing = (Math.abs(plan.depth) > 2.5 ? .045 : .095) * plan.side;
+        this.kneel = false;
+        return this.ret((movement[0] - speed * spacing * dz / range) * pace,
+                        (movement[1] + speed * spacing * dx / range) * pace, movement[2]);
+      }
       const x = movement[0] - speed * lateral * dz / range;
       const z = movement[1] + speed * lateral * dx / range;
       const scale = speed / Math.hypot(x, z) * (this.reload > 0 ? profile.reload : 1);
@@ -381,7 +423,8 @@ const cloneWars = (() => {
     };
 
     Unit.prototype.updFeet = function (dt) {
-      if ((this.T.pkey || this.T.key) === 'cw_droideka') {
+      const key = this.T.pkey || this.T.key;
+      if (key === 'cw_droideka') {
         const speed = Math.hypot(this.vx3 || 0, this.vz3 || 0);
         const moving = this.alive && !this.down && !this.aiming && this.state !== 'act' && speed > 1.25;
         const previous = this.cwRoll || 0;
@@ -389,9 +432,185 @@ const cloneWars = (() => {
         if (this.cwRoll > 0) this.cwWheel = ((this.cwWheel || 0) + dt * speed * .8) % 1;
         if (this.cwRoll !== previous || this.cwRoll > .68) this.dirty = true;
       }
-      return originalFeet.call(this, dt);
+      const result = originalFeet.call(this, dt);
+      if ((key === 'cw_battle_droid' || key === 'cw_droid_sniper' || key === 'cw_super_droid') &&
+          this.alive && !this.down && Math.abs(this.gsp) > 5 && this.stance === 'stand') {
+        const b2 = key === 'cw_super_droid';
+        rigidStep(this, dt, b2 ? 19 : 21, b2 ? 2.7 : 3.8);
+      }
+      return result;
     };
   }
 
-  return { registerArmies, registerVisuals, armoryTab, drawBlade, installCombat, installTactics };
+
+  function rigidStep(unit, dt, stride, lift) {
+    const speed = unit.gsp;
+    const phase = ((unit.cwStride || 0) + Math.abs(speed) * dt / stride) % 1;
+    unit.cwStride = phase;
+    const center = (unit.j?.hip?.[0] || 0);
+    if (!center) return;
+    for (let i = 0; i < 2; i++) {
+      const t = (phase + i * .5) % 1;
+      const swing = t < .34;
+      const displacement = swing ? t / .34 - .5 : .5 - (t - .34) / .66;
+      unit.feet[i].x = center + Math.sign(speed) * stride * displacement;
+      unit.feet[i].lift = swing ? Math.sin(Math.PI * t / .34) * lift : 0;
+      unit.feet[i].step = false;
+    }
+  }
+
+  function guardVisible(unit, t) {
+    return !!unit.cwGuard && t >= unit.cwGuard.at && t - unit.cwGuard.at < .26 &&
+      !!bladeColors[unit.weapon] && !unit.sev.wa && unit.state !== 'act';
+  }
+
+  function poseDroidAndGuard(unit, t) {
+    const key = unit.T.pkey || unit.T.key, j = unit.j, dir = unit.dir;
+    if (!unit.alive || unit.down) return;
+    if ((key === 'cw_battle_droid' || key === 'cw_droid_sniper') && j.gR &&
+        unit.reload <= 0 && unit.stance === 'stand') {
+      const wantedY = j.hip[1] - (unit.aiming ? 6 : 2);
+      const shift = Math.max(0, Math.min(11, wantedY - j.gR[1]));
+      j.gR[1] += shift;
+      for (const hand of ['hA', 'hB']) j[hand][1] += shift;
+      for (const elbow of ['eA', 'eB']) j[elbow][1] += shift * .55;
+    }
+    if (unit.cwPaintUntil != null) {
+      unit.dirty = true;
+      if (t >= unit.cwPaintUntil) unit.cwPaintUntil = null;
+    }
+    if (!guardVisible(unit, t)) return;
+    const guard = unit.cwGuard;
+    const elapsed = t - guard.at;
+    if (elapsed < 0 || elapsed > .26) return;
+    const attack = Math.min(1, elapsed / .055);
+    const falloff = Math.min(1, (.26 - elapsed) / .13);
+    const weight = (.7 + .3 * attack) * falloff;
+    const sweep = guard.side > 0 ? -1.9 + attack * 2.4 : .65 - attack * 3.1;
+    const x = j.sA[0] + dir * (5 + attack * 6);
+    const y = j.sA[1] - 8 + guard.side * 3 * (1 - 2 * attack);
+    j.hA[0] += (x - j.hA[0]) * weight;
+    j.hA[1] += (y - j.hA[1]) * weight;
+    j.eA[0] += ((x + j.sA[0]) * .5 - j.eA[0]) * weight;
+    j.eA[1] += ((y + j.sA[1]) * .5 + 2 - j.eA[1]) * weight;
+    j.wang += (sweep - j.wang) * weight;
+    j.wv[0] = Math.cos(j.wang) * dir;
+    j.wv[1] = Math.sin(j.wang);
+    unit.dirty = true;
+  }
+
+  function drawGuardTrail(layer, unit, facing, color, line, t) {
+    if (!guardVisible(unit, t)) return;
+    const age = t - unit.cwGuard.at;
+    if (age > .15) return;
+    const j = unit.j, x = j.hA[0], y = j.hA[1];
+    const current = j.wang, direction = unit.cwGuard.side;
+    const dim = unit.weapon === 'cw_jedi_blade' ? '#2676a3' : '#9a3040';
+    for (let i = 1; i <= 2; i++) {
+      const angle = current - direction * (.13 + i * .20);
+      line(layer, x + Math.cos(angle) * facing * 8, y + Math.sin(angle) * 8,
+        x + Math.cos(angle) * facing * (17 - i), y + Math.sin(angle) * (17 - i),
+        1, color(dim), false);
+    }
+  }
+
+  function markImpact(unit, shot, t) {
+    const height = Math.max(.6, unit.bodyH() * unit.sc);
+    const offset = (shot.z - unit.z) * Math.cos(unit.face) - (shot.x - unit.x) * Math.sin(unit.face);
+    const x = Math.max(-4, Math.min(4, Math.round(offset * 11)));
+    const fromFeet = Math.max(.18, Math.min(.95, (shot.y - unit.y) / height));
+    const hot = unit.cwHot || (unit.cwHot = []);
+    if (hot.length === 4) hot.shift();
+    hot.push({ x, fromFeet, t });
+    unit.cwPaintUntil = t + .86;
+    unit.dirty = true;
+  }
+
+  function drawDamage(layer, unit, facing, color, rectangle, t) {
+    const hot = unit.cwHot;
+    if (!hot?.length) return;
+    for (const mark of hot) {
+      const age = t - mark.t;
+      const j = unit.j;
+      const x = Math.round(j.chest[0] + mark.x * facing);
+      const y = Math.round(j.hip[1] + (j.head[1] - j.hip[1]) * (mark.fromFeet - .29) * 1.5);
+      if (age < .24) {
+        rectangle(layer, x - 1, y - 1, 3, 3, color('#ff8725'), false);
+        rectangle(layer, x, y, 1, 1, color('#fff4ab'), false);
+      } else if (age < .85) {
+        rectangle(layer, x - 1, y, 3, 2, color(age < .5 ? '#d95025' : '#873930'), false);
+      } else {
+        rectangle(layer, x, y, 2, 1, color('#372726'), false);
+      }
+    }
+  }
+
+  function drawDroideka(layer, unit, color, line, box, t) {
+    if ((unit.T.pkey || unit.T.key) !== 'cw_droideka' || !unit.alive || unit.down) return false;
+    const roll = unit.cwRoll || 0, dir = unit.dir, j = unit.j;
+    const x = Math.round(j.hip[0]), base = Math.round(Math.max(j.fF[1], j.fN[1]));
+    const deployed = 1 - roll;
+    const y = Math.round(base - 10 - 8 * deployed);
+    const paint = (x1,y1,x2,y2,w,c) => line(layer,x + x1 * dir,y + y1,x + x2 * dir,y + y2,w,color(c),false);
+    const pixel = (dx,dy,w,h,c) => box(layer,x + (dir > 0 ? dx : -dx - w + 1),y + dy,w,h,color(c),false);
+
+    if (roll > .7) {
+      const phase = (unit.cwWheel || 0) * Math.PI * 2;
+      for (let i = 0; i < 14; i++) {
+        const a = i / 14 * Math.PI * 2, b = (i + 1) / 14 * Math.PI * 2;
+        paint(Math.cos(a)*9,Math.sin(a)*8,Math.cos(b)*9,Math.sin(b)*8,4,
+          Math.cos(a - phase) > .3 ? '#c09871' : '#735a4b');
+      }
+      for (let i = 0; i < 3; i++) {
+        const a = phase + i * Math.PI * 2 / 3;
+        paint(-2,0,Math.cos(a)*8,Math.sin(a)*7,2,'#674b40');
+      }
+      pixel(-3,-2,6,4,'#423838');
+      pixel(-1,-1,2,2,'#d39054');
+    } else {
+      const stride = (unit.cwWheel || 0) * Math.PI * 2;
+      for (const [i, foot] of [-11, -2, 11].entries()) {
+        const lift = Math.abs(unit.gsp || 0) > 2 ? Math.max(0, Math.sin(stride + i * 2.1)) * 3 : 0;
+        const footY = base - y - lift;
+        const footX = foot * (.4 + .6 * deployed);
+        paint(-2,5,footX*.7,footY-6,3,i === 1 ? '#554841' : '#87654f');
+        paint(footX*.7,footY-6,footX,footY-1,2,'#52483f');
+        paint(footX-2,footY,footX+2,footY,2,'#6a5142');
+      }
+      paint(-8,-9,-9,4,5,'#664a40');
+      paint(-6,-11,2,-9,5,'#b58760');
+      paint(-8,-8,-7,4,3,'#9b6b52');
+      paint(-5,-6,3,4,7,'#785849');
+      paint(-3,-4,4,-3,4,'#aa7856');
+      pixel(-1,-4,4,2,'#292d31');
+      pixel(0,-4,2,1,'#e89b55');
+
+      const recoil = Math.min(3, (unit.rec || 0) * 2.5);
+      for (const gunY of [-3, 3]) {
+        paint(-3,gunY,4,gunY,4,'#665748');
+        paint(3-recoil,gunY-1,12-recoil,gunY-1,2,'#25272c');
+        paint(3-recoil,gunY+1,13-recoil,gunY+1,2,'#31343b');
+        pixel(10-recoil,gunY-1,2,1,'#777076');
+      }
+    }
+
+    const state = energy.get(unit);
+    const stored = state ? Math.min(shieldProfile.capacity, state.value +
+      Math.max(0, t - Math.max(state.time, state.last + shieldProfile.delay)) * shieldProfile.recharge) : shieldProfile.capacity;
+    if (roll < .35 && stored > 1) {
+      const hit = state && t - state.last < .18;
+      const cx = x + dir, cy = y + 1;
+      for (let i = 0; i < 36; i++) {
+        if (!hit && i % 3 === 1) continue;
+        const angle = i * Math.PI / 18;
+        box(layer, Math.round(cx + Math.cos(angle) * 19), Math.round(cy + Math.sin(angle) * 23),
+          1, 1, color(hit ? '#8df1ff' : stored < 26 ? '#42708e' : '#4d9ebd'), false);
+      }
+    }
+
+    drawDamage(layer, unit, dir, color, box, t);
+    return true;
+  }
+
+  return { registerArmies, registerVisuals, armoryTab, drawBlade, installCombat, installTactics, poseDroidAndGuard, guardVisible, drawGuardTrail, drawDamage, drawDroideka };
 })();
