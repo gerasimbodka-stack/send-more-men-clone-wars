@@ -1,0 +1,22 @@
+# Clone Wars for SEND MORE MEN
+
+## Force Heroes, squads and Droidekas
+
+- **Star Wars** contains the Galactic Republic and Separatist Droid Army. Clone and B1 sprites have updated helmet and armor details. Republic blasters fire blue bolts, Separatist blasters fire red.
+- **Force Heroes** contains the Jedi Order and Sith Order. Each starts with one original hero. In a regular faction, add its hero using the unit count control. During battle use **MAN VIEW** or hover the hero and press **F** to control them directly.
+- A hero can reflect blaster fire coming from the front if their weapon arm is intact and they are free to defend. Repeated fire exhausts their focus, while attacks from outside the guard arc land normally. Focus returns after a brief break. A reflected bolt cannot be reflected again.
+- The **Droideka** carries twin blasters and a rechargeable projectile shield. Damage above the shield's remaining capacity reaches the droid. Sustained hits keep the shield down. Melee bypasses the shield.
+
+- Clone squads spread out on the approach and slow their advance while reloading. B1s maintain more pressure. Support gunners and marksmen hold wider spacing. Player orders and native cover handling take priority.
+- Clone grenadiers carry two frag grenades. AI throws at groups of at least three opponents, checks for nearby friendlies, and limits overlapping throws. Grenades also use the game's native animation and manual controls.
+- Droidekas visibly compact into a rotating chassis during travel and deploy again before firing. This animation keeps the normal soldier movement and hit resolution.
+
+## Install on Windows
+
+1. Close the game and extract the ZIP outside the Steam game folder.
+2. Run `install_mod.bat`. The installer detects the Steam folder or asks for its path. It can upgrade earlier Clone Wars builds using the existing vanilla backup. For a different script mod, uninstall it before installing Clone Wars.
+3. Launch through Steam. Open **Custom Battle**, then **Change Army** to find both tabs.
+
+Run `uninstall_mod.bat` to restore the saved original archive. This package supports local Custom Battle on the tested Steam build. A future game update may require a new patch.
+
+Editable gameplay and sprite data are in `src/clone-wars.js`.
