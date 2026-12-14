@@ -6,7 +6,7 @@
 
 **English** · [Русский](README.ru.md)
 
-[**Download the auto-installer**](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat)
+[**Download the auto-installer**](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat) · [**Uninstall**](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-Uninstall.bat)
 
 [Space](#fleet-battles) · [Ground](#ground-war) · [Install](#install) · [Controls](#flying-a-fighter) · [Uninstall](#uninstall)
 

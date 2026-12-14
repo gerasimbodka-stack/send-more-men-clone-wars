@@ -6,7 +6,7 @@
 
 [English](README.md) · **Русский**
 
-[**Скачать автоустановщик**](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat)
+[**Скачать автоустановщик**](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat) · [**Удалить мод**](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-Uninstall.bat)
 
 [Космос](#космические-бои) · [Земля](#наземная-война) · [Установка](#установка) · [Управление](#управление-истребителем) · [Удаление](#удаление)
 
