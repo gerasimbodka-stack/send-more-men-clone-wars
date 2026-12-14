@@ -38,12 +38,6 @@
 
 ![Щиты над позицией клонов](docs/screenshots/shields-ground.jpg)
 
-## Поддержать
-
-[![Поддержать мод на Boosty](docs/branding/boosty.jpg)](https://boosty.to/altart/donate)
-
-[Поддержать мод на Boosty](https://boosty.to/altart/donate) · по желанию, все моды остаются бесплатными
-
 ## Установка
 
 [![Репозиторий и релизы GitHub](docs/branding/github-releases.jpg)](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest)
@@ -92,3 +86,5 @@ Windows может предупредить о скачанном скрипте
 
 - Только локальный Custom Battle.
 - Это неофициальный фанатский проект. Он не связан с Lucasfilm, Disney и разработчиками SEND MORE MEN. «Звёздные войны» и связанные изображения принадлежат правообладателям.
+
+<a href="https://boosty.to/altart/donate"><img src="docs/branding/boosty-altart.jpg" alt="Поддержать на Boosty" width="420"></a>

@@ -38,12 +38,6 @@ Pick **Rebel Squadron** or **Imperial Squadron** and the fight moves to open spa
 
 ![Shields over a clone position](docs/screenshots/shields-ground.jpg)
 
-## Support
-
-[![Support the mod on Boosty](docs/branding/boosty.jpg)](https://boosty.to/altart/donate)
-
-[Support the mod on Boosty](https://boosty.to/altart/donate) · optional tips, all mods stay free
-
 ## Install
 
 [![GitHub repository and releases](docs/branding/github-releases.jpg)](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest)
@@ -93,3 +87,5 @@ Run `uninstall_mod.bat` from the release ZIP. It restores the saved original arc
 - Local Custom Battle only.
 - Gameplay and sprite data are in `src/clone-wars.js`.
 - This is an unofficial fan project, not affiliated with Lucasfilm, Disney or the developers of SEND MORE MEN. Star Wars and its artwork belong to their owners.
+
+<a href="https://boosty.to/altart/donate"><img src="docs/branding/boosty-altart.jpg" alt="Support on Boosty" width="420"></a>
