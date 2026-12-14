@@ -38,6 +38,12 @@
 
 ![Щиты над позицией клонов](docs/screenshots/shields-ground.jpg)
 
+## Поддержать
+
+[![Поддержать мод на Boosty](docs/branding/boosty.jpg)](https://boosty.to/altart/donate)
+
+[Поддержать мод на Boosty](https://boosty.to/altart/donate) · по желанию, все моды остаются бесплатными
+
 ## Установка
 
 [![Репозиторий и релизы GitHub](docs/branding/github-releases.jpg)](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest)

@@ -38,6 +38,12 @@ Pick **Rebel Squadron** or **Imperial Squadron** and the fight moves to open spa
 
 ![Shields over a clone position](docs/screenshots/shields-ground.jpg)
 
+## Support
+
+[![Support the mod on Boosty](docs/branding/boosty.jpg)](https://boosty.to/altart/donate)
+
+[Support the mod on Boosty](https://boosty.to/altart/donate) · optional tips, all mods stay free
+
 ## Install
 
 [![GitHub repository and releases](docs/branding/github-releases.jpg)](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest)
