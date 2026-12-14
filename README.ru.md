@@ -49,7 +49,7 @@
 
 [Публичные моды для SEND MORE MEN на GitHub](https://github.com/gerasimbodka-stack?tab=repositories&q=send-more-men)
 
-Windows, SEND MORE MEN **1.11.3** в Steam.
+Windows, SEND MORE MEN **1.11.4** в Steam.
 
 1. Закройте игру.
 2. [Скачайте `SMM-CloneWars-AutoInstall.bat`](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat) и запустите. Он скачает последний релиз, найдёт игру и установит мод. Если игра не найдётся, откроется окно, где нужно выбрать `SendMoreMen.exe`.
