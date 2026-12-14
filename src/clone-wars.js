@@ -1555,20 +1555,18 @@ const cloneWars = (() => {
     if(typeof document==='undefined'||typeof setTimeout!=='function'||typeof window==='undefined')return;
     const card=document.getElementById?.('cwIntro');
     if(!card?.classList)return;
-    const shown=Date.now();let left=false;
-    const leave=()=>{if(left)return;left=true;card.classList.add('leave');setTimeout(()=>card.remove(),3400);};
-    // long enough to be seen, and until the fighting behind it has begun
+    const shown=performance.now();
+    card.addEventListener('animationend',event=>{
+      if(event.target===card)card.remove();
+    });
     const wait=()=>{
-      if(left)return;
-      const age=Date.now()-shown, battle=window.__tb?.state?.();
-      const built=battle&&!battle.g&&!document.body.classList.contains('booting');
-      // with the menu battle switched off there is no first shot to wait for
-      const joined=battle?.on===false||window.__cwFirstShot&&Date.now()-window.__cwFirstShot>700;
-      if(age>25000||age>4500&&built&&joined)leave();
-      else setTimeout(wait,200);
+      const age=performance.now()-shown;
+      const ready=!document.body.classList.contains('booting')&&!window.__tb?.state?.()?.g;
+      if(age>=25000||age>=950&&ready){
+        requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.add('leave')));
+      }else setTimeout(wait,100);
     };
-    setTimeout(wait,200);
-    for(const type of ['keydown','pointerdown'])window.addEventListener?.(type,()=>{if(Date.now()-shown>600)leave();},true);
+    wait();
   })();
 
   // ---------- the player at the stick of a fighter, seen from behind ----------
@@ -3400,7 +3398,6 @@ const cloneWars = (() => {
   }
   // One bolt from a point of the ship towards where the target will be
   function bolt(unit,target,weapon,shoot,forward,aside,dmg,lift=0) {
-    if(typeof window!=='undefined'&&window.__cwTitle)window.__cwFirstShot??=Date.now();
     const face=Math.atan2(target.z-unit.z,target.x-unit.x), h=unit.face;
     const x=unit.x+Math.cos(h)*forward-Math.sin(h)*aside, z=unit.z+Math.sin(h)*forward+Math.cos(h)*aside, y=(unit.y||0)+.55*(unit.sc||1)+lift;
     const speed=weapon.speed||230, time=Math.hypot(target.x-x,target.z-z)/speed;

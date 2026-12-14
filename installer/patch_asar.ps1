@@ -293,6 +293,14 @@ function Patch-IndexHtml {
   param([string]$Text)
   $sourcePath = Join-Path $repoRoot 'src\clone-wars.js'
   $modSource = ([IO.File]::ReadAllText($sourcePath) -replace ([string][char]13 + [char]10), ([string][char]10))
+  $startupSource = [IO.File]::ReadAllText((Join-Path $repoRoot 'src\startup-music.js')).Replace("`r`n", "`n")
+  $sha = [Security.Cryptography.SHA256]::Create()
+  try {
+    $startupHash = [Convert]::ToBase64String($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($startupSource)))
+  } finally { $sha.Dispose() }
+  $anchor = "; object-src 'none';"
+  $Text = Replace-Anchor $Text $anchor (" 'sha256-$startupHash'" + $anchor)
+
   $anchor = 'for(const gSt in xt){const HSt=xt[gSt];'
   $Text = Replace-Anchor $Text $anchor ($modSource + [char]10 + 'cloneWars.registerArmies(xt,Ft,Gt);' + $anchor)
 
@@ -395,6 +403,12 @@ function Patch-IndexHtml {
   # The main menu always opens on one of the game's own tracks
   $anchor = 'o=I,s=vee[a],r=n?n[1]%s.length:D.peek(a,s.length);'
   $Text = Replace-Anchor $Text $anchor 'o=I,s=vee[a],r=N&&s.some(x=>x.includes("smm_hype-seed990101"))?s.findIndex(x=>x.includes("smm_hype-seed990101")):n?n[1]%s.length:D.peek(a,s.length);'
+  # Reuse the startup audio context, then hand the playing track to the native mixer and playlist.
+  $anchor = 'e&&(W=new e,"running"===W.state&&W.suspend())'
+  $Text = Replace-Anchor $Text $anchor 'W=window.__cwStartupMusic?.context??null,W||e&&(W=new e,"running"===W.state&&W.suspend())'
+  $anchor = 'n=t.currentTime+.5},feed(e){s=e}'
+  $startupHandoff = 'const startup=window.__cwStartupMusic,trackIndex=startup?vee.hype.indexOf(startup.file):-1;if(trackIndex>=0&&startup.context===t){delete window.__cwStartupMusic;startup.handoff(A);S=!0;startup.track.then(track=>{S=!1;if(track&&track.end>t.currentTime){u=track;H="hype";O.push(["hype",trackIndex]);Qee(Vee.hype[trackIndex])}else B(t.currentTime)})}'
+  $Text = Replace-Anchor $Text $anchor ('n=t.currentTime+.5;' + $startupHandoff + '},feed(e){s=e}')
   # Leaving the menu gives the player their setup back
   $anchor = 'title(e){e!==N&&(N=e,e&&C())}'
   $Text = Replace-Anchor $Text $anchor 'title(e){e!==N&&(N=e,e&&(H=null,C()))}'
@@ -408,7 +422,7 @@ function Patch-IndexHtml {
   # The title picture: on screen from the first frame, while the battle behind it is built
   $picture = Join-Path $repoRoot 'intro\splash.jpg'
   if (Test-Path -LiteralPath $picture) {
-    $style = '<style>#cwIntro{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;animation:cwGone 1s ease 40s forwards}#cwIntro img{position:absolute;inset:0;width:100%;height:100%;opacity:0}#cwIntro .cwMain{object-fit:contain;animation:cwIn 1.2s ease .1s forwards}#cwIntro .cwSlide{object-fit:cover;filter:brightness(.42) saturate(.8);animation:cwSlide 14s linear infinite}#cwIntro::after{content:"";position:absolute;inset:0;z-index:1;background:#000;opacity:0}#cwIntro.leave{animation:cwGone 2s ease-in-out 1.2s forwards}#cwIntro.leave::after{animation:cwShade 1.2s ease-in-out forwards}@keyframes cwIn{from{opacity:0;transform:scale(1.07)}to{opacity:1;transform:scale(1)}}@keyframes cwSlide{0%{opacity:0;transform:scale(1)}7%{opacity:1}25%{opacity:1}32%{opacity:0;transform:scale(1.06)}100%{opacity:0}}@keyframes cwShade{to{opacity:1}}@keyframes cwGone{to{opacity:0;visibility:hidden}}</style>'
+    $style = '<style>#cwIntro{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;animation:cwFallback 1.6s ease-in-out 40s forwards}#cwIntro img{position:absolute;inset:0;width:100%;height:100%;opacity:0}#cwIntro .cwMain{object-fit:contain;animation:cwIn .75s ease-out forwards}#cwIntro .cwSlide{object-fit:cover;filter:brightness(.42) saturate(.8);animation:cwSlide 14s linear infinite}#cwIntro.leave{animation:cwReveal 1.6s ease-in-out forwards}#cwIntro.leave .cwSlide{animation-play-state:paused}@keyframes cwIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}@keyframes cwSlide{0%{opacity:0;transform:scale(1)}7%{opacity:1}25%{opacity:1}32%{opacity:0;transform:scale(1.06)}100%{opacity:0}}@keyframes cwFallback{to{opacity:0;visibility:hidden}}@keyframes cwReveal{to{opacity:0;visibility:hidden}}</style>'
     $asData = { param($file) 'data:image/jpeg;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($file)) }
     $shots = '<img class="cwMain" alt="" src="' + (& $asData $picture) + '">'
     # While loading drags on, dimmed pictures take turns over the title picture
@@ -417,7 +431,7 @@ function Patch-IndexHtml {
       $slide = Join-Path $repoRoot ('intro\slide' + ($i + 1) + '.jpg')
       if (Test-Path -LiteralPath $slide) { $shots += '<img class="cwSlide" alt="" style="animation-delay:' + $delays[$i] + '" src="' + (& $asData $slide) + '">' }
     }
-    $intro = $style + '<div id="cwIntro">' + $shots + '</div>'
+    $intro = $style + '<div id="cwIntro">' + $shots + '</div><script>' + $startupSource + '</script>'
     $anchor = '<body class="booting">'
     $Text = Replace-Anchor $Text $anchor ($anchor + $intro)
   }
@@ -449,7 +463,7 @@ function Patch-IndexHtml {
 }
 Write-Host "Patching app.asar from app.asar.bak..."
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-Write-Host "Clone Wars v1.0.0: fleets, heroes and title screen" -ForegroundColor Cyan
+Write-Host "Clone Wars v1.0.1: startup music and smooth title transition" -ForegroundColor Cyan
 $tmpAsar = "$asarPath.tmp"
 
 $fsIn = [System.IO.File]::OpenRead($bakPath)
