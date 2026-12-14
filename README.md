@@ -42,6 +42,10 @@ Pick **Rebel Squadron** or **Imperial Squadron** and the fight moves to open spa
 
 [![GitHub repository and releases](docs/branding/github-releases.jpg)](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest)
 
+[![All Steam Workshop creations by FG38](docs/branding/steam-workshop.jpg)](https://steamcommunity.com/profiles/76561199086253537/myworkshopfiles/)
+
+[Public SEND MORE MEN mods on GitHub](https://github.com/gerasimbodka-stack?tab=repositories&q=send-more-men)
+
 Windows, SEND MORE MEN **1.11.3** on Steam.
 
 1. Close the game.
@@ -57,6 +61,8 @@ The original game archive is saved as `app.asar.bak`. A game update removes the 
 ## Flying a fighter
 
 In a space battle:
+
+The X-wing and TIE have distinct cockpit interiors with live speed, altitude, heading, hull, thrust, and weapon status.
 
 | Key | Action |
 |---|---|

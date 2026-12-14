@@ -1691,7 +1691,8 @@ const cloneWars = (() => {
     p.h=wrap(p.h+p.w*dt);
     p.pitch+=(pilot.pitch-p.pitch)*(1-Math.exp(-10*dt));
     const boost=held('ShiftLeft')||held('ShiftRight');
-    const speed=craft.speed*(boost?1.5:held('KeyW')?1.22:held('KeyS')?.58:1);
+    p.throttle=boost?1.5:held('KeyW')?1.22:held('KeyS')?.58:1;
+    const speed=craft.speed*p.throttle;
     p.v+=(speed-p.v)*(1-Math.exp(-2.8*dt));
     const horizontal=p.v*Math.cos(p.pitch);
     p.vx=Math.cos(p.h)*horizontal;p.vz=Math.sin(p.h)*horizontal;
@@ -1730,7 +1731,7 @@ const cloneWars = (() => {
     return view;
   }
   function pilotCamera(camera,now) {
-    showPilotHud();
+    showPilotHud(now);
     const unit=pilot.unit;
     if(!cockpitOpen()){
       if(unit||pilot.want){pilot.want=false;releaseStick();}
@@ -1751,34 +1752,56 @@ const cloneWars = (() => {
     camera.updateMatrixWorld();
     return true;
   }
-  function showPilotHud() {
+  function showPilotHud(now) {
     if(typeof document==='undefined'||!document.body?.appendChild)return;
     let hud=pilot.hud;
     if(!hud){
       if(!cockpitOpen())return;
       hud=pilot.hud=document.createElement('div');
       hud.id='cw-cockpit';
-      hud.innerHTML='<div class="cw-cabin"></div><div class="cw-reticle"></div><div class="cw-flight-readout"><span></span><span></span></div><div class="cw-flight-help"></div>';
+      hud.innerHTML='<div class="cw-cabin"></div><div class="cw-reticle"></div>'+
+        '<div class="cw-instruments" role="group" aria-label="Flight instruments">'+
+        '<div class="cw-flight-bank"><div class="cw-gauge cw-speed"><span>SPD</span><strong></strong><i aria-hidden="true"></i></div>'+
+        '<div class="cw-gauge cw-alt"><span>ALT</span><strong></strong><i aria-hidden="true"></i></div></div>'+
+        '<div class="cw-flight-core"><div class="cw-heading"><span>HDG</span><strong></strong></div>'+
+        '<div class="cw-flight-status"><span class="cw-thrust"></span><span class="cw-charge"></span></div></div>'+
+        '<div class="cw-flight-bank cw-integrity"><div class="cw-gauge cw-hull"><span>HULL</span><strong></strong><i aria-hidden="true"></i></div></div>'+
+        '</div><div class="cw-flight-help"></div>';
       document.body.appendChild(hud);
+      pilot.instruments={
+        speed:hud.querySelector('.cw-speed'),alt:hud.querySelector('.cw-alt'),hull:hud.querySelector('.cw-hull'),
+        heading:hud.querySelector('.cw-heading strong'),thrust:hud.querySelector('.cw-thrust'),charge:hud.querySelector('.cw-charge')
+      };
     }
     const open=cockpitOpen(), unit=pilot.unit;
     hud.hidden=!open;
     hud.dataset.ship=open&&unit?(unitKey(unit)==='cw_tie'?'tie':'xwing'):'';
     hud.dataset.view=pilot.chase?'chase':'cockpit';
-    const stats=open&&unit?[Math.round(unit.cwFly?.v||0),Math.max(0,Math.round(unit.hp/(unit.cwMax||1)*100))]:null;
-    const text=stats?String(stats[0])+'  SPD|'+String(stats[1])+'%  HULL':'';
-    if(text!==pilot.readout){
-      pilot.readout=text;
-      const readout=hud.querySelector('.cw-flight-readout');
-      const [speed,hull]=text.split('|');
-      readout.children[0].textContent=speed;
-      readout.children[1].textContent=hull??'';
+    if(open&&unit?.cwFly&&(unit!==pilot.lastReadoutUnit||now>=(pilot.nextReadout??0))){
+      pilot.lastReadoutUnit=unit;pilot.nextReadout=now+.04;
+      const path=unit.cwFly, instruments=pilot.instruments;
+      const hull=clamp(unit.hp/(unit.cwMax||1),0,1), altitude=clamp(path.alt??unit.y-unit.cwFloor,0,30);
+      const speed=clamp(path.v/(flight[unitKey(unit)].speed*1.5),0,1);
+      setFlightGauge(instruments.speed,Math.round(path.v),speed);
+      setFlightGauge(instruments.alt,Math.round(altitude),altitude/30);
+      setFlightGauge(instruments.hull,Math.round(hull*100)+'%',hull);
+      instruments.hull.classList.toggle('critical',hull<.3);
+      const heading=(Math.round(path.h*180/Math.PI)+360)%360;
+      instruments.heading.textContent=String(heading).padStart(3,'0')+'°';
+      instruments.thrust.textContent=path.throttle===1.5?'BOOST':path.throttle<1?'BRAKE':'THRUST';
+      instruments.thrust.classList.toggle('active',path.throttle===1.5);
+      instruments.charge.textContent=path.reload>.025?'CYCLING':'READY';
+      instruments.charge.classList.toggle('active',path.reload>.025);
     }
     const hasMouse=pilot.lock&&document.pointerLockElement===pilot.lock;
     const hint=!open?'':!unit?(pilot.want?'Ожидание запуска истребителя':'V — сесть в истребитель'):!unit.alive?'ИСТРЕБИТЕЛЬ СБИТ':
       (hasMouse?'ЛКМ / пробел — огонь':'Клик — захват мыши · пробел — огонь')+
       (pilot.chase?' · B — кабина':' · B — вид сзади')+' · N — сменить · V / Esc — выйти';
     if(hint!==pilot.hint){pilot.hint=hint;hud.querySelector('.cw-flight-help').textContent=hint;}
+  }
+  function setFlightGauge(gauge,text,fill) {
+    gauge.children[1].textContent=text;
+    gauge.style.setProperty('--cw-fill',fill.toFixed(3));
   }
   // Fleets fight only in open space, and only fleets fight there
   function titleEnd(setup) {

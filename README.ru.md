@@ -42,6 +42,10 @@
 
 [![Репозиторий и релизы GitHub](docs/branding/github-releases.jpg)](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest)
 
+[![Все работы FG38 в мастерской Steam](docs/branding/steam-workshop.jpg)](https://steamcommunity.com/profiles/76561199086253537/myworkshopfiles/)
+
+[Публичные моды для SEND MORE MEN на GitHub](https://github.com/gerasimbodka-stack?tab=repositories&q=send-more-men)
+
 Windows, SEND MORE MEN **1.11.3** в Steam.
 
 1. Закройте игру.
@@ -57,6 +61,8 @@ Windows может предупредить о скачанном скрипте
 ## Управление истребителем
 
 В космическом бою:
+
+У X-wing и TIE разные кабины. Приборы показывают скорость, высоту, курс, целостность корпуса, режим тяги и готовность оружия.
 
 | Клавиша | Действие |
 |---|---|

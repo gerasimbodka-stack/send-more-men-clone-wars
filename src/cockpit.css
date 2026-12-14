@@ -16,10 +16,10 @@
 
 #cw-cockpit[data-ship="xwing"] .cw-cabin {
   background-image: url("CW_XWING_CABIN");
-  transform: scale(1.23, 1.12);
+  transform: scaleX(1.08);
 }
 #cw-cockpit[data-ship="tie"] .cw-cabin { background-image: url("CW_TIE_CABIN"); }
-#cw-cockpit[data-ship="tie"] { color: #ffe4d7; }
+#cw-cockpit[data-ship="tie"] { color: #ffc98f; }
 
 #cw-cockpit .cw-reticle {
   position: absolute;
@@ -34,24 +34,102 @@
   filter: drop-shadow(0 0 3px #000);
 }
 
-#cw-cockpit .cw-flight-readout {
+#cw-cockpit .cw-instruments {
   position: absolute;
-  inset: auto 41% 5.3%;
+  inset: auto 0 15.4%;
+  width: min(46%, 650px);
+  margin: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(4px, 1vw, 16px);
+  color: #b7eeff;
+  font: 600 clamp(9px, .85vw, 15px) monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+#cw-cockpit :is(.cw-flight-bank, .cw-flight-core) {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  padding: clamp(3px, .45vw, 8px);
+  border: 1px solid #609fb480;
+  background: #05131ae8;
+  box-shadow: inset 0 0 10px #3489a323, 0 1px 5px #000b;
+}
+
+#cw-cockpit .cw-gauge {
+  --cw-fill: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+
+#cw-cockpit .cw-gauge strong { text-align: right; }
+#cw-cockpit .cw-gauge i {
+  grid-column: 1 / -1;
+  height: 3px;
+  background: #5da1b333;
+}
+
+#cw-cockpit .cw-gauge i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform: scaleX(var(--cw-fill));
+  transform-origin: left center;
+  transition: transform 95ms linear;
+}
+
+#cw-cockpit .cw-heading { display: flex; justify-content: center; gap: .55em; }
+#cw-cockpit .cw-flight-status {
   display: flex;
   justify-content: space-between;
-  font: 600 clamp(9px, 1vw, 16px) monospace;
-  white-space: nowrap;
+  gap: .45em;
+  align-items: center;
+}
+#cw-cockpit .cw-flight-status span { font-size: .79em; white-space: nowrap; }
+#cw-cockpit .cw-flight-status .active { color: #ffda7c; }
+#cw-cockpit .cw-hull.critical { color: #ff8379; }
+
+#cw-cockpit[data-ship="tie"]:not([data-view="chase"]) .cw-instruments {
+  inset-block-end: 8%;
+  width: min(39%, 560px);
+  color: #ffc98f;
+}
+#cw-cockpit[data-ship="tie"]:not([data-view="chase"]) :is(.cw-flight-bank, .cw-flight-core) {
+  border-color: #a9714b;
+  border-radius: 6px 6px 0 0;
+  background: #1c110eeb;
+  box-shadow: inset 0 0 10px #98482c38, 0 1px 6px #000b;
+}
+#cw-cockpit[data-ship="tie"]:not([data-view="chase"]) .cw-gauge i::before {
+  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 7px);
+}
+#cw-cockpit[data-ship="tie"]:not([data-view="chase"]) .cw-heading strong {
+  padding-inline: .35em;
+  background: #472418;
+  color: #ffdaae;
 }
 
 #cw-cockpit .cw-flight-help {
   position: absolute;
-  bottom: 17%;
+  bottom: 24%;
   width: 100%;
   text-align: center;
   text-shadow: 0 1px 5px #000, 0 1px 5px #000;
 }
 
-#cw-cockpit[data-ship=""] :is(.cw-cabin, .cw-reticle, .cw-flight-readout) { display: none; }
+#cw-cockpit[data-ship="tie"] .cw-flight-help { bottom: 17%; }
+#cw-cockpit[data-ship=""] :is(.cw-cabin, .cw-reticle, .cw-instruments) { display: none; }
 #cw-cockpit[data-ship=""] .cw-flight-help { bottom: 92px; }
 #cw-cockpit[data-view="chase"] .cw-cabin { display: none; }
-#cw-cockpit[data-view="chase"] .cw-flight-readout { text-shadow: 0 1px 5px #000; }
+#cw-cockpit[data-view="chase"] .cw-instruments { inset-block-end: 5%; }
+#cw-cockpit[data-view="chase"][data-ship]:not([data-ship=""]) .cw-flight-help { bottom: 15%; }
+
+@media (max-width: 760px) {
+  #cw-cockpit .cw-instruments,
+  #cw-cockpit[data-ship="tie"]:not([data-view="chase"]) .cw-instruments { width: min(76%, 430px); }
+}
