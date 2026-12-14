@@ -289,6 +289,21 @@ function Replace-Anchor {
   return $Text.Remove($first, $Anchor.Length).Insert($first, $Replacement)
 }
 
+function Patch-DesktopMain {
+  param([string]$Text)
+  $anchor = 'session.defaultSession.setPermissionRequestHandler((_, __, cb) => cb(false));'
+  $pointerLock = @'
+const permitsGamePointerLock = (contents, permission, details) =>
+    permission === 'pointerLock' && details?.isMainFrame === true &&
+    contents?.getURL() === 'app://game/index.html' && details.requestingUrl === 'app://game/index.html';
+  session.defaultSession.setPermissionCheckHandler((contents, permission, _, details) =>
+    permitsGamePointerLock(contents, permission, details));
+  session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) =>
+    callback(permitsGamePointerLock(contents, permission, details)));
+'@
+  return (Replace-Anchor $Text $anchor $pointerLock)
+}
+
 function Patch-IndexHtml {
   param([string]$Text)
   $sourcePath = Join-Path $repoRoot 'src\clone-wars.js'
@@ -415,9 +430,17 @@ function Patch-IndexHtml {
   $anchor = 'function eee(){ree.g&&uee(),'
   $Text = Replace-Anchor $Text $anchor 'function eee(){ree.g&&uee(),cloneWars.titleEnd(g$),'
 
-  # In a fighter's cockpit the camera sits behind the ship
-  $anchor = 'BT.position.set(i,E,l),BT.lookAt(tH.tx,tH.ty,tH.tz),BT.updateMatrixWorld(),'
-  $Text = Replace-Anchor $Text $anchor 'BT.position.set(i,E,l),BT.lookAt(tH.tx,tH.ty,tH.tz),cloneWars.pilotCamera(BT),BT.updateMatrixWorld(),'
+  # Update the cockpit before culling and drawing, using the latest simulation step.
+  $anchor = 'function Oke(){kLe++,'
+  $Text = Replace-Anchor $Text $anchor 'function Oke(){if(cloneWars.pilotCamera(BT,performance.now()/1e3)){AR.uCam.value.copy(BT.position);BT.getWorldDirection(AR.uFoc.value).multiplyScalar(35).add(BT.position);_g.setFromMatrixColumn(BT.matrixWorld,0);eH.setFromMatrixColumn(BT.matrixWorld,1)}kLe++,'
+  $cockpitStyle = [IO.File]::ReadAllText((Join-Path $repoRoot 'src\cockpit.css'))
+  foreach ($kind in @('xwing', 'tie')) {
+    $texturePath = Join-Path (Join-Path $repoRoot 'cockpit') "$kind.webp"
+    $textureUrl = 'data:image/webp;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($texturePath))
+    $cockpitStyle = $cockpitStyle.Replace(('CW_' + $kind.ToUpperInvariant() + '_CABIN'), $textureUrl)
+  }
+  $anchor = '</head>'
+  $Text = Replace-Anchor $Text $anchor ('<style>' + $cockpitStyle + '</style>' + $anchor)
 
   # The title picture: on screen from the first frame, while the battle behind it is built
   $picture = Join-Path $repoRoot 'intro\splash.jpg'
@@ -463,7 +486,7 @@ function Patch-IndexHtml {
 }
 Write-Host "Patching app.asar from app.asar.bak..."
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-Write-Host "Clone Wars v1.0.1: startup music and smooth title transition" -ForegroundColor Cyan
+Write-Host "Clone Wars mod v1.1.0: first-person flight and cockpit artwork" -ForegroundColor Cyan
 $tmpAsar = "$asarPath.tmp"
 
 $fsIn = [System.IO.File]::OpenRead($bakPath)
@@ -504,6 +527,9 @@ try {
         if ($childRel -eq "app/index.html") {
           $patched = Patch-IndexHtml -Text ($utf8NoBom.GetString($raw) -replace "`r`n", "`n")
           $raw = $utf8NoBom.GetBytes($patched)
+          $integ = Get-AsarIntegrity -Bytes $raw
+        } elseif ($childRel -eq "main.js") {
+          $raw = $utf8NoBom.GetBytes((Patch-DesktopMain -Text $utf8NoBom.GetString($raw)))
           $integ = Get-AsarIntegrity -Bytes $raw
         } else {
           $integ = $entry["integrity"]
@@ -555,4 +581,4 @@ try {
 
 [IO.File]::Replace($tmpAsar, $asarPath, "$asarPath.rollback")
 Remove-Item -LiteralPath "$asarPath.rollback" -ErrorAction SilentlyContinue
-Write-Host "[OK] Clone Wars installed. Open Custom Battle and pick the STAR WARS category." -ForegroundColor Green
+Write-Host "[OK] Clone Wars mod installed. Open Custom Battle and pick the STAR WARS category." -ForegroundColor Green

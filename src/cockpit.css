@@ -1,0 +1,51 @@
+#cw-cockpit {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  color: #d3efff;
+  font: 600 clamp(11px, 1.2vw, 16px) system-ui, sans-serif;
+}
+
+#cw-cockpit .cw-cabin {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+}
+
+#cw-cockpit[data-ship="xwing"] .cw-cabin { background-image: url("CW_XWING_CABIN"); }
+#cw-cockpit[data-ship="tie"] .cw-cabin { background-image: url("CW_TIE_CABIN"); }
+#cw-cockpit[data-ship="tie"] { color: #ffe4d7; }
+
+#cw-cockpit .cw-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px);
+  filter: drop-shadow(0 0 3px #000);
+}
+
+#cw-cockpit .cw-flight-readout {
+  position: absolute;
+  inset: auto 41% 5.3%;
+  display: flex;
+  justify-content: space-between;
+  font: 600 clamp(9px, 1vw, 16px) monospace;
+  white-space: nowrap;
+}
+
+#cw-cockpit .cw-flight-help {
+  position: absolute;
+  bottom: 17%;
+  width: 100%;
+  text-align: center;
+  text-shadow: 0 1px 5px #000, 0 1px 5px #000;
+}
+
+#cw-cockpit[data-ship=""] :is(.cw-cabin, .cw-reticle, .cw-flight-readout) { display: none; }
+#cw-cockpit[data-ship=""] .cw-flight-help { bottom: 92px; }

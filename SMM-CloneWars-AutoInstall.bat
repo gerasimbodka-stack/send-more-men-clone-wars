@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Clone Wars - Auto-Installer
+title Clone Wars mod - Auto-Installer
 echo Downloading latest release from GitHub...
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%PS%" set "PS=powershell.exe"

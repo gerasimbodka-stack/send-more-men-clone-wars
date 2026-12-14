@@ -1569,124 +1569,208 @@ const cloneWars = (() => {
     wait();
   })();
 
-  // ---------- the player at the stick of a fighter, seen from behind ----------
-  // V takes a cockpit or leaves it, N moves to the next fighter; mouse or WASD steer, left button or Space fire
-  const pilot={unit:null,held:new Set(),mouseX:0,mouseY:0,trigger:false,want:false,next:false,leave:false,yaw:0,alt:0,at:null,eye:null,lost:0,lastSeen:-9,hud:null,n:0};
-  const PILOT_BOOST=1.25;
-  const pilotable=u=>u&&u.alive&&!u.gone&&!u.cwDocked&&flight[unitKey(u)]&&!flight[unitKey(u)].big;
-  function takeStick(unit) {
-    releaseStick();
-    if(!unit)return;
-    pilot.unit=unit;pilot.yaw=unit.cwFly?.h??unit.face??0;pilot.eye=null;pilot.lost=0;pilot.alt=null;
-    unit.hp*=PILOT_BOOST;unit.cwMax=(unit.cwMax||unit.hp)*PILOT_BOOST;unit.cwPiloted=true;
+  // ---------- first-person fighter controls ----------
+  const pilot={
+    unit:null,held:new Set(),trigger:false,want:false,next:false,roll:false,
+    yaw:0,pitch:0,motionX:0,motionY:0,lock:null,render:null,hud:null,n:null,lostAt:null
+  };
+  const pilotKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyR','KeyF','Space','ShiftLeft','ShiftRight','KeyC','KeyX']);
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  const PILOT_BOOST=1.25, MAX_PITCH=.46, MOUSE_RATE=.0028;
+  const cockpitOpen=()=>typeof window!=='undefined'&&window.__cwSpace&&!window.__cwTitle;
+  const pilotable=(u,player)=>u!==player&&u.alive&&!u.gone&&!u.cwDocked&&u.cwFly&&flight[unitKey(u)]&&!flight[unitKey(u)].big;
+
+  function clearPilotInput() {
+    pilot.held.clear();pilot.trigger=false;pilot.roll=false;pilot.motionX=pilot.motionY=0;
   }
-  function releaseStick() {
+  function releaseStick(keepLock=false) {
     const unit=pilot.unit;
-    pilot.unit=null;pilot.trigger=false;pilot.held.clear();
-    if(!unit?.cwPiloted)return;
-    unit.hp/=PILOT_BOOST;unit.cwMax/=PILOT_BOOST;unit.cwPiloted=false;
+    pilot.unit=null;pilot.render=null;pilot.lostAt=null;
+    clearPilotInput();
+    if(unit?.cwPiloted){
+      unit.hp/=PILOT_BOOST;unit.cwMax/=PILOT_BOOST;unit.cwPiloted=false;
+      if(unit.cwFly)delete unit.cwFly.pitch;
+    }
+    if(!keepLock&&pilot.lock&&document.pointerLockElement===pilot.lock)document.exitPointerLock();
+    if(!keepLock)pilot.lock=null;
   }
-  function pilotKey(code,down) {
-    const playing=typeof window!=='undefined'&&window.__cwSpace&&!window.__cwTitle;
-    if(!playing)return false;
-    if(code==='KeyV'){if(down){if(pilot.unit)pilot.leave=true;else pilot.want=true;}return true;}
+  function takeStick(unit) {
+    releaseStick(true);
+    pilot.unit=unit;
+    const path=unit.cwFly;
+    path.pitch??=0;
+    pilot.yaw=path.h;pilot.pitch=path.pitch;
+    unit.cwFloor??=unit.y-6;
+    path.alt=unit.y-unit.cwFloor;
+    unit.cwRollAt=-Infinity;
+    unit.cwMax=Math.max(unit.hp,unit.cwMax||0)*PILOT_BOOST;
+    unit.hp*=PILOT_BOOST;unit.cwPiloted=true;
+  }
+  function lockPilotMouse() {
+    if(document.pointerLockElement)return;
+    const target=document.getElementById('hud');
+    if(!target?.requestPointerLock)return;
+    pilot.lock=target;
+    try{target.requestPointerLock()?.catch(()=>{});}catch{}
+  }
+  function pilotKey(code,down,repeat=false) {
+    if(!cockpitOpen())return false;
+    if(code==='KeyV'||code==='Escape'&&(pilot.unit||pilot.want)){
+      if(down&&!repeat){
+        if(pilot.unit||pilot.want){pilot.want=pilot.next=false;releaseStick();}
+        else pilot.want=true;
+      }
+      return true;
+    }
     if(!pilot.unit)return false;
-    if(code==='KeyN'){if(down)pilot.next=true;return true;}
-    if(!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','KeyR','KeyF','KeyQ','KeyE','KeyC'].includes(code))return false;
+    if(code==='KeyN'){if(down&&!repeat)pilot.next=true;return true;}
+    if(!pilotKeys.has(code))return false;
     if(down)pilot.held.add(code);else pilot.held.delete(code);
+    if(code==='KeyC'&&down&&!repeat)pilot.roll=true;
     return true;
   }
   if(typeof window!=='undefined'&&window.addEventListener&&!window.__cwPilot){
-    window.__cwPilot={key:pilotKey,mouse:(x,y)=>{pilot.mouseX=x;pilot.mouseY=y;},fire:on=>{pilot.trigger=on;},state:()=>pilot};
-    const swallow=e=>{e.preventDefault?.();e.stopImmediatePropagation?.();};
-    for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{if(pilotKey(e.code,type==='keydown'))swallow(e);},true);
-    window.addEventListener('pointermove',e=>{pilot.mouseX=(e.clientX/window.innerWidth)*2-1;pilot.mouseY=(e.clientY/window.innerHeight)*2-1;},true);
+    window.__cwPilot={key:pilotKey,state:()=>pilot};
+    const swallow=e=>{e.preventDefault();e.stopImmediatePropagation();};
+    for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
+      if(!pilotKey(e.code,type==='keydown',e.repeat))return;
+      if(type==='keydown'&&e.code==='KeyV'&&pilot.want&&!e.repeat)lockPilotMouse();
+      swallow(e);
+    },true);
+    window.addEventListener('pointermove',e=>{
+      if(!pilot.unit||!pilot.lock||document.pointerLockElement!==pilot.lock)return;
+      pilot.motionX+=e.movementX;pilot.motionY+=e.movementY;
+      swallow(e);
+    },true);
     for(const type of ['pointerdown','pointerup','mousedown','mouseup','click','contextmenu','wheel'])window.addEventListener(type,e=>{
       if(!pilot.unit)return;
-      if(e.button===0&&/down$/.test(type))pilot.trigger=true;
-      if(e.button===0&&/up$/.test(type))pilot.trigger=false;
+      if(e.button===0&&type==='pointerdown'){pilot.trigger=true;lockPilotMouse();}
+      if(e.button===0&&type==='pointerup')pilot.trigger=false;
       swallow(e);
     },{capture:true,passive:false});
-    window.addEventListener('blur',()=>{pilot.held.clear();pilot.trigger=false;});
+    window.addEventListener('blur',clearPilotInput);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)clearPilotInput();});
+    document.addEventListener('pointerlockchange',()=>{
+      if(pilot.lock&&document.pointerLockElement!==pilot.lock){
+        pilot.lock=null;pilot.want=pilot.next=false;releaseStick();
+      }
+    });
   }
-  // whoever asked for a cockpit gets the nearest free fighter of the first side, then round them all
-  function seatPilot(all,now) {
-    if(pilot.n!==now.n){releaseStick();pilot.want=pilot.next=pilot.leave=false;pilot.n=now.n;}
-    if(pilot.leave){releaseStick();pilot.leave=false;}
-    if(!pilot.want&&!pilot.next&&!(pilot.unit&&!pilot.unit.alive&&now.t-pilot.lost>2.5))return;
-    const free=all.filter(pilotable).sort((a,b)=>a.team-b.team||a.id-b.id);
-    if(pilot.unit&&!pilot.unit.alive&&!pilot.next){const team=pilot.unit.team, mate=free.find(u=>u.team===team);releaseStick();if(mate)takeStick(mate);return;}
-    const at=free.indexOf(pilot.unit);
-    takeStick(free[(at+1)%free.length]);
-    pilot.want=pilot.next=false;
-  }
-  function steerByHand(unit,craft,p,t,dt,all,area,shoot,weapons) {
-    const held=code=>pilot.held.has(code), dead=v=>Math.abs(v)<.08?0:v-Math.sign(v)*.08;
-    const turn=Math.max(-1,Math.min(1,dead(pilot.mouseX)*1.8+(held('KeyD')||held('ArrowRight')?1:0)-(held('KeyA')||held('ArrowLeft')?1:0)));
-    const climb=Math.max(-1,Math.min(1,-dead(pilot.mouseY)*1.5+(held('ArrowUp')||held('KeyR')?1:0)-(held('ArrowDown')||held('KeyF')?1:0)));
-    const rate=craft.turn*.95;
-    p.w=(p.w||0)+Math.max(-7*dt,Math.min(7*dt,turn*rate-(p.w||0)));
-    p.h=wrap(p.h+p.w*dt);unit.cwBank=p.w;
-    const speed=craft.speed*(held('KeyW')||held('ShiftLeft')?1.45:held('KeyS')?.5:1);
-    p.v+=(speed-p.v)*Math.min(1,dt*2.2);
-    p.vx=Math.cos(p.h)*p.v;p.vz=Math.sin(p.h)*p.v;
-    p.x=Math.max(-area.x+6,Math.min(area.x-6,p.x+p.vx*dt));
-    p.z=Math.max(area.cz-area.z+6,Math.min(area.cz+area.z-6,p.z+p.vz*dt));
-    unit.x=p.x;unit.z=p.z;unit.vx3=p.vx;unit.vz3=p.vz;
-    const floor=unit.cwFloor??(unit.cwFloor=unit.y||0);
-    pilot.alt=Math.max(2,Math.min(30,(pilot.alt??(unit.y-floor))+climb*13*dt));
-    unit.y=unit.ry=floor+pilot.alt;
-    unit.face=unit.hull=p.h;unit.cd1=unit.cd2=99;unit.cwRollAt=held('KeyC')&&!(t-unit.cwRollAt<.9)?t:unit.cwRollAt;
-    const weapon=weapons?.[unit.T.main];
-    if((p.reload=(p.reload||0)-dt)>0||!(pilot.trigger||held('Space'))||!weapon||!shoot)return;
-    p.reload=.13;
-    // the guns lean towards whatever is close to the sights
-    let best=.24, mark=null;
-    for(const o of all){
-      if(o.team===unit.team||!o.alive||o.gone||o.cwDocked||!flight[unitKey(o)])continue;
-      const d=Math.hypot(o.x-p.x,o.z-p.z), off=Math.abs(wrap(Math.atan2(o.z-p.z,o.x-p.x)-p.h))-(flight[unitKey(o)].big?.2:0);
-      if(d<150&&off<best){best=off;mark=o;}
+  function seatPilot(all,now,player) {
+    if(pilot.n!==now.n){
+      if(pilot.n!==null){releaseStick();pilot.want=false;}
+      pilot.next=false;pilot.n=now.n;
     }
-    mark=mark||{x:p.x+Math.cos(p.h)*90,z:p.z+Math.sin(p.h)*90,y:unit.y,vx3:0,vz3:0};
-    for(const side of [1,-1])bolt(unit,mark,{...weapon,spread:.006},shoot,2,side,null);
-    unit.lastShotT=t;unit.mflash=.05;pilot.mark=mark.alive?mark:null;
+    if(!cockpitOpen()||now.phase!=='fight'){
+      if(pilot.unit)releaseStick();
+      return;
+    }
+    const previous=pilot.unit;
+    const dead=previous&&(!previous.alive||previous.gone);
+    if(dead)pilot.lostAt??=now.t;
+    const replace=dead&&now.t-pilot.lostAt>=1.15;
+    if(!pilot.want&&!pilot.next&&!replace)return;
+    const ready=all.filter(u=>pilotable(u,player)).sort((a,b)=>a.team-b.team||a.id-b.id);
+    const team=previous?.team??ready[0]?.team;
+    const squad=ready.filter(u=>u.team===team);
+    const next=squad[(squad.indexOf(previous)+1)%squad.length];
+    if(next&&next!==previous){takeStick(next);pilot.want=false;}
+    else if(replace)releaseStick();
+    pilot.next=false;
   }
-  // called where the game has just placed its own camera
-  function pilotCamera(camera) {
-    const unit=pilot.unit;
+  function steerByHand(unit,craft,p,t,dt,area,shoot,weapons) {
+    const held=code=>pilot.held.has(code);
+    const turn=Number(held('KeyD')||held('ArrowRight'))-Number(held('KeyA')||held('ArrowLeft'));
+    const climb=Number(held('ArrowUp')||held('KeyR'))-Number(held('ArrowDown')||held('KeyF'));
+    pilot.yaw=wrap(pilot.yaw+clamp(pilot.motionX,-240,240)*MOUSE_RATE+turn*craft.turn*.6*dt);
+    pilot.pitch=held('KeyX')?0:clamp(pilot.pitch-clamp(pilot.motionY,-240,240)*MOUSE_RATE+climb*1.35*dt,-MAX_PITCH,MAX_PITCH);
+    pilot.motionX=pilot.motionY=0;
+    const turnSpeed=clamp(wrap(pilot.yaw-p.h)*8,-craft.turn,craft.turn);
+    p.w+=(turnSpeed-(p.w||0))*(1-Math.exp(-14*dt));
+    p.h=wrap(p.h+p.w*dt);
+    p.pitch+=(pilot.pitch-p.pitch)*(1-Math.exp(-10*dt));
+    const boost=held('ShiftLeft')||held('ShiftRight');
+    const speed=craft.speed*(boost?1.5:held('KeyW')?1.22:held('KeyS')?.58:1);
+    p.v+=(speed-p.v)*(1-Math.exp(-2.8*dt));
+    const horizontal=p.v*Math.cos(p.pitch);
+    p.vx=Math.cos(p.h)*horizontal;p.vz=Math.sin(p.h)*horizontal;
+    p.x=clamp(p.x+p.vx*dt,-area.x+6,area.x-6);
+    p.z=clamp(p.z+p.vz*dt,area.cz-area.z+6,area.cz+area.z-6);
+    p.alt=clamp(p.alt+p.v*Math.sin(p.pitch)*dt,2,30);
+    unit.x=unit.rx=p.x;unit.z=unit.rz=p.z;
+    unit.vx3=p.vx;unit.vz3=p.vz;
+    unit.y=unit.ry=unit.cwFloor+p.alt;
+    unit.face=unit.hull=p.h;unit.cwBank=p.w;unit.cd1=unit.cd2=99;
+    if(pilot.roll&&t-unit.cwRollAt>=.9)unit.cwRollAt=t;
+    pilot.roll=false;
+    p.reload=Math.max(0,(p.reload||0)-dt);
+    const weapon=weapons?.[unit.T.main];
+    if(p.reload>0||!(pilot.trigger||held('Space'))||!weapon||!shoot)return;
+    p.reload=.13;
+    const range=90, aim=range*Math.cos(p.pitch);
+    const mark={x:p.x+Math.cos(p.h)*aim,z:p.z+Math.sin(p.h)*aim,y:unit.y+.55*(unit.sc||1)+range*Math.sin(p.pitch),bodyH:()=>0};
+    for(const side of [1,-1])bolt(unit,mark,{...weapon,spread:.002},shoot,2,side,null);
+    unit.lastShotT=t;unit.mflash=.05;
+  }
+  function updateFighterPose(view,unit,now) {
+    const path=unit.cwFly;
+    const x=path?.x??unit.x,z=path?.z??unit.z,yaw=path?.h??unit.face??0;
+    const y=unit.y+.55*(unit.sc||1);
+    const bank=clamp((unit.cwBank||0)*.35,-.65,.65);
+    if(!view||view.path!==path)return {path,x,y,z,yaw,pitch:path?.pitch??0,bank,now};
+    const dt=clamp(now-view.now,0,.1);
+    const blend=1-Math.exp(-23*dt), lastY=view.y;
+    view.x+=(x-view.x)*blend;view.y+=(y-view.y)*blend;view.z+=(z-view.z)*blend;
+    view.yaw=wrap(view.yaw+wrap(yaw-view.yaw)*blend);
+    const pitch=path?.pitch??clamp(Math.atan2(view.y-lastY,Math.max(1,path?.v||0)*dt),-.4,.4);
+    view.pitch+=(pitch-view.pitch)*(1-Math.exp(-12*dt));
+    view.bank+=(bank-view.bank)*(1-Math.exp(-12*dt));
+    view.now=now;
+    return view;
+  }
+  function pilotCamera(camera,now) {
     showPilotHud();
-    if(!unit||typeof window!=='undefined'&&(!window.__cwSpace||window.__cwTitle)){if(unit)releaseStick();return;}
-    const now=typeof performance!=='undefined'?performance.now()/1000:0, dt=Math.max(0,Math.min(.05,now-(pilot.clock??now)));pilot.clock=now;
-    const path=unit.cwFly, h=path?path.h:unit.face||0;
-    // the view swings round a little behind the ship, smoothly, with the horizon level
-    pilot.yaw=wrap(pilot.yaw+wrap(h-pilot.yaw)*(1-Math.exp(-7*dt)));
-    const x=path?path.x:unit.x, z=path?path.z:unit.z, y=(unit.y||0)+.55*(unit.sc||1), cx=Math.cos(pilot.yaw), cz=Math.sin(pilot.yaw);
-    camera.position.set(x-cx*16,y+4,z-cz*16);
-    camera.up?.set(0,1,0);
-    camera.lookAt(x+cx*16,y,z+cz*16);
+    const unit=pilot.unit;
+    if(!cockpitOpen()){
+      if(unit||pilot.want){pilot.want=false;releaseStick();}
+      return false;
+    }
+    if(!unit?.cwFly)return false;
+    const view=pilot.render=updateFighterPose(pilot.render,unit,now);
+    const cos=Math.cos(view.pitch), fx=Math.cos(view.yaw)*cos, fy=Math.sin(view.pitch), fz=Math.sin(view.yaw)*cos;
+    camera.position.set(view.x+fx*.65,view.y+.34+fy*.65,view.z+fz*.65);
+    camera.up.set(0,1,0);
+    camera.lookAt(camera.position.x+fx,camera.position.y+fy,camera.position.z+fz);
+    camera.updateMatrixWorld();
+    return true;
   }
   function showPilotHud() {
-    if(typeof document==='undefined'||!document.body?.appendChild||!document.createElement)return;
-    const playing=typeof window!=='undefined'&&window.__cwSpace&&!window.__cwTitle;
+    if(typeof document==='undefined'||!document.body?.appendChild)return;
     let hud=pilot.hud;
     if(!hud){
-      if(!playing)return;
+      if(!cockpitOpen())return;
       hud=pilot.hud=document.createElement('div');
-      if(!hud.style)return;
-      hud.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40;font:600 15px system-ui,sans-serif;color:#cfe8ff;text-shadow:0 0 6px #000';
+      hud.id='cw-cockpit';
+      hud.innerHTML='<div class="cw-cabin"></div><div class="cw-reticle"></div><div class="cw-flight-readout"><span></span><span></span></div><div class="cw-flight-help"></div>';
       document.body.appendChild(hud);
     }
-    const unit=pilot.unit;
-    const hull=unit?Math.max(0,Math.round(unit.hp/(unit.cwMax||unit.hp||1)*100)):0;
-    const text=!playing?'':!unit?'<div style="position:absolute;left:50%;bottom:92px;transform:translateX(-50%);white-space:nowrap">V — сесть в истребитель</div>':
-      '<div style="position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:34px;height:34px;border:2px solid #8fd0ff;border-radius:50%;opacity:.8"></div>'+
-      '<div style="position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:4px;height:4px;background:#fff;border-radius:50%"></div>'+
-      '<div style="position:absolute;left:50%;bottom:92px;transform:translateX(-50%);white-space:nowrap;text-align:center">'+
-      (unit.alive?'КОРПУС '+hull+'%':'ИСТРЕБИТЕЛЬ СБИТ')+
-      '<br><span style="font-weight:400;opacity:.75">мышь или WASD — курс · стрелки вверх/вниз — высота · ЛКМ или пробел — огонь · W/S — газ · C — бочка · N — другой истребитель · V — выйти</span></div>';
-    if(pilot.shown!==text){pilot.shown=text;hud.innerHTML=text;}
+    const open=cockpitOpen(), unit=pilot.unit;
+    hud.hidden=!open;
+    hud.dataset.ship=open&&unit?(unitKey(unit)==='cw_tie'?'tie':'xwing'):'';
+    const stats=open&&unit?[Math.round(unit.cwFly?.v||0),Math.max(0,Math.round(unit.hp/(unit.cwMax||1)*100))]:null;
+    const text=stats?String(stats[0])+'  SPD|'+String(stats[1])+'%  HULL':'';
+    if(text!==pilot.readout){
+      pilot.readout=text;
+      const readout=hud.querySelector('.cw-flight-readout');
+      const [speed,hull]=text.split('|');
+      readout.children[0].textContent=speed;
+      readout.children[1].textContent=hull??'';
+    }
+    const hasMouse=pilot.lock&&document.pointerLockElement===pilot.lock;
+    const hint=!open?'':!unit?(pilot.want?'Ожидание запуска истребителя':'V — сесть в истребитель'):!unit.alive?'ИСТРЕБИТЕЛЬ СБИТ':
+      (hasMouse?'ЛКМ / пробел — огонь':'Клик — захват мыши · пробел — огонь')+' · N — сменить · V / Esc — выйти';
+    if(hint!==pilot.hint){pilot.hint=hint;hud.querySelector('.cw-flight-help').textContent=hint;}
   }
-
   // Fleets fight only in open space, and only fleets fight there
   function titleEnd(setup) {
     const kept=setup?.cwTitle;
@@ -2432,19 +2516,46 @@ const cloneWars = (() => {
     if(!keep){for(const b of booms)scene.remove(b.mesh);booms=[];for(const d of wreckage)scene.remove(d.mesh);wreckage=[];hullClock=null;}
     for(const [unit,mesh] of shipMeshes)if(!keep?.has(unit)){scene.remove(mesh);mesh.material.dispose?.();shipMeshes.delete(unit);}
   }
-  function drawFleet(three,scene) {
+  function fighterFinish(material) {
+    material.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 cwHullPoint;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>','#include <begin_vertex>\ncwHullPoint=position;'
+      );
+      shader.fragmentShader=`varying vec3 cwHullPoint;
+        float cwSeam(vec2 p) {
+          vec2 cell = fract(p);
+          vec2 edge = min(cell, 1.0 - cell);
+          vec2 width = max(fwidth(p), vec2(0.001));
+          vec2 ink = (1.0 - smoothstep(vec2(0.035), vec2(0.035) + width, edge)) *
+            (1.0 - smoothstep(vec2(0.10), vec2(0.33), width));
+          return max(ink.x, ink.y);
+        }
+      `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        vec3 surface = abs(cross(dFdx(cwHullPoint), dFdy(cwHullPoint)));
+        surface /= max(surface.x + surface.y + surface.z, 1e-8);
+        vec3 panels = cwHullPoint * vec3(14.0, 17.0, 15.0) + vec3(0.39, 0.21, 0.11);
+        float seam = dot(surface, vec3(cwSeam(panels.yz), cwSeam(panels.xz), cwSeam(panels.xy)));
+        vec3 brush = cwHullPoint * vec3(210.0, 325.0, 290.0);
+        float grain = cos(brush.x) * cos(brush.y + brush.z);
+        grain *= 1.0 - smoothstep(0.35, 2.5, max(fwidth(brush.x), fwidth(brush.y + brush.z)));
+        diffuseColor.rgb *= 1.0 - 0.24 * seam + 0.045 * grain;
+      `);
+    };
+  }
+  function drawFleet(three,scene,renderTime) {
     dropShips(scene,fleet);
     const now=fleetTime();
     // a new battle leaves the old one's wreckage behind
     if(fleetDrawn!==fleetBattle){dropShips(scene);fleetDrawn=fleetBattle;}
     drift3d(scene,now);
     for(const unit of fleet){
-      const [kind,size]=SHIP[unitKey(unit)]||[];
+      const [kind,size]=SHIP[unitKey(unit)]||[], big=size>20;
       if(!kind)continue;
       let mesh=shipMeshes.get(unit);
       if(!mesh){
         const geometry=shipModel(three,kind);
         mesh=new three.Mesh(geometry,new three.MeshBasicMaterial({vertexColors:true,fog:false,side:three.DoubleSide}));
+        if(!big)fighterFinish(mesh.material);
         mesh.userData.kind=kind;mesh.rotation.order='YZX';mesh.frustumCulled=false;mesh.matrixAutoUpdate=true;
         shipMeshes.set(unit,mesh);scene.add(mesh);
       }
@@ -2466,18 +2577,25 @@ const cloneWars = (() => {
       if(!mesh.visible)continue;
       const climb=unit.y-(unit.cwPrevY??unit.y);unit.cwPrevY=unit.y;
       unit.cwPitch=(unit.cwPitch||0)+(Math.max(-.5,Math.min(.5,climb*2.5))-(unit.cwPitch||0))*.08;
-      const out=simClock()-(unit.cwLaunched??-9), grow=out<0?1:Math.min(1,.3+out*.7), big=size>20;
+      const out=simClock()-(unit.cwLaunched??-9), grow=out<0?1:Math.min(1,.3+out*.7);
       const rolled=simClock()-(unit.cwRollAt??-Infinity), roll=rolled>=0&&rolled<.8?rolled/.8*Math.PI*2:0;
       unit.cwBankNow=(unit.cwBankNow||0)+(Math.max(-.9,Math.min(.9,(unit.cwBank||0)*(big?.25:.5)))-(unit.cwBankNow||0))*.1;
       const path=unit.cwFly;
-      mesh.position.set(path?path.x:unit.x,(unit.y||0)+.55*(unit.sc||1),path?path.z:unit.z);
-      mesh.rotation.set(unit.cwBankNow+roll+(dead||0)*(big?.12:2.2),-(path?path.h:unit.face||0)+(dead||0)*(big?.05:1.3),unit.cwPitch-(dead||0)*(big?.04:.7));
+      if(big){
+        mesh.position.set(path?path.x:unit.x,(unit.y||0)+.55*(unit.sc||1),path?path.z:unit.z);
+        mesh.rotation.set(unit.cwBankNow+(dead||0)*.12,-(path?path.h:unit.face||0)+(dead||0)*.05,unit.cwPitch-(dead||0)*.04);
+      }else{
+        const view=mesh.userData.flightPose=updateFighterPose(mesh.userData.flightPose,unit,renderTime);
+        mesh.position.set(view.x,view.y,view.z);
+        mesh.rotation.set(view.bank+roll,-view.yaw,view.pitch);
+      }
       mesh.scale.setScalar(size*grow);
       if(big){manTurrets(three,unit,mesh,kind,size);raiseShield(three,unit,mesh,size,now);}
       mesh.updateMatrix();mesh.updateMatrixWorld(true);
       mesh.material.color.setScalar(dead!=null?Math.max(.28,1-dead*.4):!big&&hurtAge(unit,simClock())<.06?1.2:1);
       wound(three,scene,unit,mesh,big,now);
       chipHull(three,scene,unit,mesh,kind,big);
+      if(unit===pilot.unit)mesh.visible=false;
     }
   }
 
@@ -2777,7 +2895,7 @@ const cloneWars = (() => {
         child.visible=false;sky.hidden.add(child);
       }
       for(const mesh of sky.hidden)mesh.visible=false;
-      try{drawFleet(three,scene);shipsLive=true;}catch(e){shipsLive=false;console.warn('clone wars ships',e);}
+      try{drawFleet(three,scene,now);shipsLive=true;}catch(e){shipsLive=false;console.warn('clone wars ships',e);}
       if(scene.background?.copy)scene.background.copy(sky.dark);
       if(scene.fog?.color){scene.fog.color.copy(sky.dark);scene.fog.near=600;scene.fog.far=1600;}
       const dt=Math.max(0,Math.min(.1,now-(sky.time??now)));sky.time=now;
@@ -3480,7 +3598,7 @@ const cloneWars = (() => {
       return;
     }
     joinFleet(unit,now.n);
-    seatPilot(all,now);
+    seatPilot(all,now,player);
     const height=()=>{
       const t=now.t;
       return craft.big?5+(unit.id%4)*4:4+(unit.id*7%19);
@@ -3522,7 +3640,7 @@ const cloneWars = (() => {
       p=unit.cwFly={x:s.x,z:s.z,h:s.end>0?Math.PI:0,v:craft.speed*.5,vx:-s.end*craft.speed*.5,vz:0,mode:'attack',until:0,side:unit.id&1?1:-1,think:0,target:null,hold:now.t+3};
     }
     const t=now.t;
-    if(unit===pilot.unit){pilot.lost=t;steerByHand(unit,craft,p,t,dt,all,area,shoot,weapons);return;}
+    if(unit===pilot.unit){steerByHand(unit,craft,p,t,dt,area,shoot,weapons);return;}
     if(craft.big){
       if(unit.cwShieldMax==null)unit.cwShield=unit.cwShieldMax=unit.hp*1.5;
       // the generators catch up once the fire lets off

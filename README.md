@@ -1,6 +1,6 @@
 <div align="center">
 
-# Star Wars mod for SEND MORE MEN
+# Clone Wars mod for SEND MORE MEN
 
 **Clone armies, droids, walkers, Force heroes and fleet battles under the Death Star**
 
@@ -10,7 +10,7 @@
 
 [Space](#fleet-battles) · [Ground](#ground-war) · [Install](#install) · [Controls](#flying-a-fighter) · [Uninstall](#uninstall)
 
-![Fleet battle under the Death Star](docs/screenshots/space-battle.jpg)
+![Clone Wars mod cover](intro/splash.jpg)
 
 </div>
 
@@ -40,6 +40,8 @@ Pick **Rebel Squadron** or **Imperial Squadron** and the fight moves to open spa
 
 ## Install
 
+[![GitHub repository and releases](docs/branding/github-releases.jpg)](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest)
+
 Windows, SEND MORE MEN **1.11.3** on Steam.
 
 1. Close the game.
@@ -58,10 +60,12 @@ In a space battle:
 
 | Key | Action |
 |---|---|
-| **V** | Take the controls of a fighter, or leave it |
-| **N** | Jump to the next fighter |
-| Mouse or **WASD** | Steer (**W** faster, **S** slower) |
-| **↑ ↓** or **R F** | Climb and dive |
+| **V** / **Esc** | **V** enters the cockpit; either key leaves it |
+| **N** | Switch to the next friendly fighter |
+| Mouse | Aim and steer. Click to capture the mouse if needed |
+| **A D** or **← →** | Turn left and right |
+| **↑ ↓** or **R F** | Climb and dive. Press **X** to level off |
+| **W S** / **Shift** | Speed up, slow down, or boost |
 | Left click or **Space** | Fire |
 | **C** | Barrel roll |
 
