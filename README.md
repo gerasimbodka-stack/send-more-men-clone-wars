@@ -1,34 +1,78 @@
-# Clone Wars for SEND MORE MEN
+<div align="center">
 
-## Force Heroes, squads and Droidekas
+# Star Wars mod for SEND MORE MEN
 
-- **Star Wars** contains the Galactic Republic and Separatist Droid Army. Clone and B1 sprites have updated helmet and armor details. Republic blasters fire blue bolts, Separatist blasters fire red.
-- **Force Heroes** contains the Jedi Order and Sith Order. Each starts with one original hero. In a regular faction, add its hero using the unit count control. During battle use **MAN VIEW** or hover the hero and press **F** to control them directly.
-- A hero can reflect blaster fire coming from the front if their weapon arm is intact and they are free to defend. Repeated fire exhausts their focus, while attacks from outside the guard arc land normally. Focus returns after a brief break. A reflected bolt cannot be reflected again.
-- The **Droideka** carries twin blasters and a rechargeable projectile shield. The shield has 365 points of charge and absorbs the strike that breaks it. Further hits reach the droid. Shield hits pulse along the bubble rim. Sustained hits delay recharge, and melee bypasses the shield.
+**Clone armies, droids, walkers, Force heroes and fleet battles under the Death Star**
 
-- Clone squads spread out on the approach and slow their advance while reloading. B1s maintain more pressure. Support gunners and marksmen hold wider spacing. Player orders and native cover handling take priority.
-- Clone grenadiers carry two frag grenades. AI throws at groups of at least three opponents, checks for nearby friendlies, and limits overlapping throws. Grenades also use the game's native animation and manual controls.
-- Droidekas fold, roll at 6.5 m/s on open ground, then deploy before activating their shield and firing. Their two twin-barrel cannons fire in alternating bursts. The bolts have stronger tracers; per-bolt damage is unchanged. Rolling contact can damage an enemy, with a cooldown per enemy.
+**English** · [Русский](README.ru.md)
 
-- B1s and B2s form ranks in squads of up to 24 and march upright under AI control. B1s carry their rifles near the hips, while charcoal-armored B2s raise their integrated wrist blaster to fire. B2 frontal armor deflects light ballistic fire and reduces plasma damage; rear hits and armor-piercing weapons are more effective. Dedicated sniper droids can still go prone.
-- Droids show sparks on impact and retain a short-lived glow that cools into a scorch mark. The Jedi and Sith now swing their saber visibly on a successful deflection.
+[**Download the auto-installer**](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat)
 
-- B2s can engage a visible target at up to 102 m with autonomous fire and reload empty magazines. B1 riflemen and snipers share the same standing chassis with different paint and rifles.
-- Droideka ramming checks the path ahead and can displace fallen enemies. Saber users alternate three guard sweeps.
-- Add a Jedi Acrobat or Sith Arcanist using the unit count control. In MAN VIEW, press **Alt+Q** during battle. The Vanguard and Acrobat push enemies, the Duelist lifts and throws one enemy, and the Arcanist shocks up to three targets. The Acrobat can evade a shot while moving.
+[Space](#fleet-battles) · [Ground](#ground-war) · [Install](#install) · [Controls](#flying-a-fighter) · [Uninstall](#uninstall)
 
-- B1s and B2s form separate platoons. A rifle or wrist blaster can fire from any unblocked position, and a unit with a friendly in its firing line sidesteps to get a new angle.
-- Force heroes use their abilities under AI control. Direct control still supports Alt+Q. Deflections use stamina and a front arc.
+![Fleet battle under the Death Star](docs/screenshots/space-battle.jpg)
 
-- The **Vehicles** tab contains Republic Recon with the AT-RT scout walker. Separatist Armor contains the AAT repulsorlift tank, with a slow main cannon and a close-range coaxial blaster. Both vehicles are also optional units in their parent factions. B1 and B2 can fire while advancing.
+</div>
 
-## Install on Windows
+## Fleet battles
+
+Pick **Rebel Squadron** or **Imperial Squadron** and the fight moves to open space.
+
+- 3D capital ships with rotating turrets, shields that light up where they are hit, and hulls that shed plates and break apart.
+- X-wings and TIE fighters that fly attack runs, evade and launch from their carriers.
+- A Death Star with a working superlaser.
+- The game opens on its own title picture, which fades into a fleet battle.
+
+| ![Two cruisers trading fire](docs/screenshots/fleet-duel.jpg) | ![The superlaser fires](docs/screenshots/superlaser.jpg) |
+|:-:|:-:|
+
+## Ground war
+
+- **Galactic Republic** and **Separatist Droid Army**: clone squads, B1 and B2 battle droids, Droidekas with rechargeable shields.
+- **Force Heroes**: Jedi and Sith who deflect blaster fire and use the Force.
+- **Vehicles**: AT-RT scouts, AAT tanks and heavy walkers.
+
+| ![A big ground battle](docs/screenshots/mass-battle.jpg) | ![Battle droids advance](docs/screenshots/droid-army.jpg) |
+|:-:|:-:|
+| ![Clones around a walker](docs/screenshots/clone-walkers.jpg) | ![A shield dome](docs/screenshots/shield-dome.jpg) |
+
+![Shields over a clone position](docs/screenshots/shields-ground.jpg)
+
+## Install
+
+Windows, SEND MORE MEN **1.11.3** on Steam.
 
 1. Close the game.
-2. [Download and run the auto-installer](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat). For a manual install, extract the release source ZIP and run `install_mod.bat`. The installer detects the Steam folder or asks for its path. It can upgrade earlier Clone Wars builds using the existing vanilla backup. For a different script mod, uninstall it before installing Clone Wars.
-3. Launch through Steam. Open **Custom Battle**, then **Change Army** to find both tabs.
+2. [Download `SMM-CloneWars-AutoInstall.bat`](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat) and run it. It downloads the latest release, finds the game and patches it. If it cannot find the game, it asks you to point at `SendMoreMen.exe`.
+3. Start the game through Steam, open **Custom Battle**, then **Change Army**.
 
-Run `uninstall_mod.bat` to restore the saved original archive. This package supports local Custom Battle on the tested Steam build. A future game update may require a new patch.
+Windows may warn about a downloaded script: choose **More info**, then **Run anyway**.
 
-Editable gameplay and sprite data are in `src/clone-wars.js`.
+Manual install: download the source ZIP of the [latest release](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest), extract it and run `install_mod.bat`.
+
+The original game archive is saved as `app.asar.bak`. A game update removes the mod; run the installer again. If the update changed the code the mod relies on, the installer stops and leaves the game untouched.
+
+## Flying a fighter
+
+In a space battle:
+
+| Key | Action |
+|---|---|
+| **V** | Take the controls of a fighter, or leave it |
+| **N** | Jump to the next fighter |
+| Mouse or **WASD** | Steer (**W** faster, **S** slower) |
+| **↑ ↓** or **R F** | Climb and dive |
+| Left click or **Space** | Fire |
+| **C** | Barrel roll |
+
+On the ground, use **MAN VIEW** or hover a unit and press **F**. **Alt+Q** uses a hero's Force ability.
+
+## Uninstall
+
+Run `uninstall_mod.bat` from the release ZIP. It restores the saved original archive.
+
+## Good to know
+
+- Local Custom Battle only.
+- Gameplay and sprite data are in `src/clone-wars.js`.
+- This is an unofficial fan project, not affiliated with Lucasfilm, Disney or the developers of SEND MORE MEN. Star Wars and its artwork belong to their owners.

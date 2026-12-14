@@ -5,54 +5,199 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-function Find-GameDir {
-  param([string]$Hint)
-  if ($Hint -and (Test-Path (Join-Path $Hint "resources\app.asar"))) {
-    return (Resolve-Path $Hint).Path
-  }
-
-  $steamRoots = New-Object System.Collections.Generic.List[string]
+# Accepts the game folder, anything inside it (resources, SendMoreMen.exe, app.asar) or nothing
+function Test-GameDir {
+  param([string]$Path)
+  if (-not $Path) { return $null }
   try {
-    $reg = Get-ItemProperty -Path "HKCU:\Software\Valve\Steam" -ErrorAction SilentlyContinue
-    if ($reg -and $reg.SteamPath) { $steamRoots.Add(($reg.SteamPath -replace '/', '\')) }
+    $p = $Path.Trim().Trim('"').Trim()
+    for ($i = 0; $i -lt 3 -and $p; $i++) {
+      if (Test-Path -LiteralPath (Join-Path $p "resources\app.asar")) { return (Resolve-Path -LiteralPath $p).Path }
+      $p = Split-Path -Parent $p
+    }
   } catch {}
-  foreach ($p in @("C:\Program Files (x86)\Steam", "C:\Program Files\Steam", "D:\Steam", "E:\Steam", "F:\Steam", "D:\SteamLibrary", "E:\SteamLibrary")) {
-    if ((Test-Path $p) -and -not $steamRoots.Contains($p)) { $steamRoots.Add($p) }
-  }
+  return $null
+}
 
-  $libs = New-Object System.Collections.Generic.List[string]
-  foreach ($root in $steamRoots) {
-    if (-not $libs.Contains($root)) { $libs.Add($root) }
-    $vdf = Join-Path $root "steamapps\libraryfolders.vdf"
-    if (Test-Path $vdf) {
-      $lines = Get-Content $vdf -ErrorAction SilentlyContinue
-      foreach ($line in $lines) {
-        if ($line -match '"path"\s+"([^"]+)"') {
-          $lp = $matches[1] -replace '\\\\', '\'
-          if ((Test-Path $lp) -and -not $libs.Contains($lp)) { $libs.Add($lp) }
+$savedPathFile = Join-Path $env:LOCALAPPDATA "SMM-CloneWars\game_path.txt"
+
+function Get-SteamLibraries {
+  $roots = @()
+  foreach ($key in @("HKCU:\Software\Valve\Steam", "HKLM:\SOFTWARE\WOW6432Node\Valve\Steam", "HKLM:\SOFTWARE\Valve\Steam")) {
+    try {
+      $reg = Get-ItemProperty -Path $key -ErrorAction SilentlyContinue
+      foreach ($value in @($reg.SteamPath, $reg.InstallPath)) { if ($value) { $roots += ($value -replace '/', '\') } }
+    } catch {}
+  }
+  foreach ($drive in (Get-PSDrive -PSProvider FileSystem)) {
+    foreach ($name in @("Steam", "SteamLibrary", "Program Files (x86)\Steam", "Program Files\Steam", "Games\Steam", "Games\SteamLibrary")) {
+      $roots += (Join-Path $drive.Root $name)
+    }
+  }
+  $libs = @()
+  foreach ($root in $roots) {
+    try {
+      if (-not (Test-Path -LiteralPath $root)) { continue }
+      $libs += $root
+      $vdf = Join-Path $root "steamapps\libraryfolders.vdf"
+      if (Test-Path -LiteralPath $vdf) {
+        foreach ($line in (Get-Content -LiteralPath $vdf -Encoding UTF8)) {
+          if ($line -match '"path"\s+"([^"]+)"') { $libs += ($matches[1] -replace '\\\\', '\') }
         }
       }
-    }
+    } catch {}
   }
+  return ($libs | Select-Object -Unique)
+}
 
-  foreach ($lib in $libs) {
-    $cand = Join-Path $lib "steamapps\common\SEND MORE MEN"
-    if (Test-Path (Join-Path $cand "resources\app.asar")) {
-      return $cand
-    }
+function Find-InSteam {
+  foreach ($lib in (Get-SteamLibraries)) {
+    try {
+      $common = Join-Path $lib "steamapps\common"
+      if (-not (Test-Path -LiteralPath $common)) { continue }
+      foreach ($dir in (Get-ChildItem -LiteralPath $common -Directory)) {
+        if (Test-Path -LiteralPath (Join-Path $dir.FullName "SendMoreMen.exe")) {
+          $found = Test-GameDir $dir.FullName
+          if ($found) { return $found }
+        }
+      }
+    } catch {}
   }
   return $null
 }
 
+function Find-InLaunchers {
+  # Epic Games manifests, the Windows list of installed programs, then shortcuts
+  $places = @()
+  try {
+    foreach ($item in (Get-ChildItem -Path (Join-Path $env:ProgramData "Epic\EpicGamesLauncher\Data\Manifests") -Filter *.item -ErrorAction SilentlyContinue)) {
+      $places += (Get-Content -LiteralPath $item.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).InstallLocation
+    }
+  } catch {}
+  try {
+    $keys = @("HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*", "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
+      "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*")
+    foreach ($app in (Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue)) {
+      if ($app.DisplayName -match '(?i)send\s*more\s*men') { $places += $app.InstallLocation }
+    }
+  } catch {}
+  try {
+    $shell = New-Object -ComObject WScript.Shell
+    $folders = @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("CommonDesktopDirectory"),
+      [Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("CommonPrograms"))
+    foreach ($folder in $folders) {
+      if (-not $folder) { continue }
+      foreach ($link in (Get-ChildItem -LiteralPath $folder -Filter *.lnk -Recurse -ErrorAction SilentlyContinue)) {
+        $target = $shell.CreateShortcut($link.FullName).TargetPath
+        if ($target -like "*\SendMoreMen.exe") { $places += $target }
+      }
+    }
+  } catch {}
+  foreach ($place in $places) {
+    $found = Test-GameDir $place
+    if ($found) { return $found }
+  }
+  return $null
+}
+
+function Find-OnDisks {
+  Write-Host "Searching the disks for SendMoreMen.exe, this can take a minute..." -ForegroundColor Yellow
+  foreach ($drive in (Get-PSDrive -PSProvider FileSystem)) {
+    try {
+      $hit = Get-ChildItem -Path $drive.Root -Filter SendMoreMen.exe -File -Recurse -Depth 5 -ErrorAction SilentlyContinue |
+        Where-Object { Test-GameDir $_.DirectoryName } | Select-Object -First 1
+      if ($hit) { return (Test-GameDir $hit.DirectoryName) }
+    } catch {}
+  }
+  return $null
+}
+
+function Select-GameExe {
+  # Last resort: a normal "open file" window, nothing to type
+  try {
+    Add-Type -AssemblyName System.Windows.Forms
+    $dialog = New-Object System.Windows.Forms.OpenFileDialog
+    $dialog.Title = "Select SendMoreMen.exe in the game folder"
+    $dialog.Filter = "SendMoreMen.exe|SendMoreMen.exe"
+    if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { return (Test-GameDir $dialog.FileName) }
+  } catch {}
+  return $null
+}
+
+function Find-GameDir {
+  param([string]$Hint)
+  $found = Test-GameDir $Hint
+  if ($found) { return $found }
+  try {
+    if (Test-Path -LiteralPath $savedPathFile) {
+      $found = Test-GameDir (Get-Content -LiteralPath $savedPathFile -Encoding UTF8 -TotalCount 1)
+      if ($found) { return $found }
+    }
+  } catch {}
+  # a game that is running right now tells where it is
+  foreach ($process in (Get-Process -Name "SendMoreMen" -ErrorAction SilentlyContinue)) {
+    $found = Test-GameDir $process.Path
+    if ($found) { return $found }
+  }
+  $found = Find-InSteam
+  if ($found) { return $found }
+  $found = Find-InLaunchers
+  if ($found) { return $found }
+  return (Find-OnDisks)
+}
+
+# Game folders that exist but have lost app.asar: say so instead of asking where the game is
+function Get-BrokenGameDirs {
+  $broken = @()
+  foreach ($lib in (Get-SteamLibraries)) {
+    try {
+      foreach ($dir in (Get-ChildItem -LiteralPath (Join-Path $lib "steamapps\common") -Directory -ErrorAction SilentlyContinue)) {
+        $looksRight = ($dir.Name -match '(?i)send.?more.?men') -or (@(Get-ChildItem -LiteralPath $dir.FullName -Filter "SendMore*.exe" -ErrorAction SilentlyContinue).Count -gt 0)
+        if ($looksRight -and -not (Test-Path -LiteralPath (Join-Path $dir.FullName "resources\app.asar"))) { $broken += $dir.FullName }
+      }
+    } catch {}
+  }
+  return $broken
+}
+
+function Write-SearchReport {
+  param([string[]]$Broken)
+  try {
+    $report = @("Clone Wars installer: the game was not found automatically", "Steam libraries:") + @(Get-SteamLibraries | ForEach-Object { "  $_" })
+    foreach ($dir in $Broken) {
+      $report += "Game folder without resources\app.asar: $dir"
+      $report += @(Get-ChildItem -LiteralPath $dir -ErrorAction SilentlyContinue | ForEach-Object { "  $($_.Name)" })
+      $report += @(Get-ChildItem -LiteralPath (Join-Path $dir "resources") -ErrorAction SilentlyContinue | ForEach-Object { "  resources\$($_.Name)  $($_.Length)" })
+    }
+    Set-Content -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) "install_log.txt") -Value $report -Encoding UTF8
+  } catch {}
+}
+
 $resolvedGame = Find-GameDir -Hint $GameDir
 if (-not $resolvedGame) {
-  $inputDir = Read-Host "Could not auto-detect SEND MORE MEN. Paste full game folder path"
-  $resolvedGame = Find-GameDir -Hint $inputDir.Trim('"')
+  $broken = @(Get-BrokenGameDirs)
+  Write-SearchReport -Broken $broken
+  if ($broken.Count -gt 0) {
+    Write-Host ""
+    Write-Host ("[ERROR] The game is here: " + $broken[0]) -ForegroundColor Red
+    Write-Host "But the file resources\app.asar is missing from it." -ForegroundColor Red
+    Write-Host "Fix: Steam > right-click SEND MORE MEN > Properties > Installed files > Verify integrity of game files." -ForegroundColor Yellow
+    Write-Host "Then run this installer again." -ForegroundColor Yellow
+    exit 1
+  }
 }
 if (-not $resolvedGame) {
-  Write-Host "[ERROR] Could not find resources\app.asar in the specified folder." -ForegroundColor Red
+  Write-Host "Could not find the game by itself. Pick SendMoreMen.exe in the window that opens." -ForegroundColor Yellow
+  $resolvedGame = Select-GameExe
+}
+if (-not $resolvedGame) {
+  Write-Host "[ERROR] Could not find resources\app.asar of the game." -ForegroundColor Red
   exit 1
 }
+try {
+  New-Item -ItemType Directory -Path (Split-Path -Parent $savedPathFile) -Force | Out-Null
+  Set-Content -LiteralPath $savedPathFile -Value $resolvedGame -Encoding UTF8
+} catch {}
 
 $targetExe = Join-Path $resolvedGame "SendMoreMen.exe"
 $running = Get-Process -Name "SendMoreMen" -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $targetExe }
@@ -148,28 +293,28 @@ function Patch-IndexHtml {
   param([string]$Text)
   $sourcePath = Join-Path $repoRoot 'src\clone-wars.js'
   $modSource = ([IO.File]::ReadAllText($sourcePath) -replace ([string][char]13 + [char]10), ([string][char]10))
-  $anchor = 'for(const kSt in xt){const CSt=xt[kSt];'
+  $anchor = 'for(const gSt in xt){const HSt=xt[gSt];'
   $Text = Replace-Anchor $Text $anchor ($modSource + [char]10 + 'cloneWars.registerArmies(xt,Ft,Gt);' + $anchor)
 
-  $anchor = 'const lte=["line","column","wedge","loose","horns","schiltron"],Ete=Object.keys(xt).filter(q)'
-  $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>{const ink=hz({bolt:c});TO(p.x,p.y,p.z,ink.c,2.8,.18,r);for(let i=0;i<6;i++)aS(p.x,p.y,p.z,Math.cos(i*2.4)*2,1+i*.7,Math.sin(i*2.4)*2,.075,i%2?ink.c:ink.l,.22,2)});'
+  $anchor = 'const hte=["line","column","wedge","loose","horns","schiltron"],dte=Object.keys(xt).filter(q)'
+  $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>{const ink=hz({bolt:c});TO(p.x,p.y,p.z,ink.c,2.8,.18,r);for(let i=0;i<6;i++)au(p.x,p.y,p.z,Math.cos(i*2.4)*2,1+i*.7,Math.sin(i*2.4)*2,.075,i%2?ink.c:ink.l,.22,2)});'
   $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVisuals(dh,Th,Uh,td,oh,rh,xo,Bh,Cc,kc-1);' + $combat + $anchor)
   $anchor = 'draw(){const e=this.j,t=this.pal,A=this.dir,n=this.sev,a=this.G;Ad=this.flash>0,c2=t,this.cwO=null;const o=nd,s=vi(this),r=yo(Co),i=yo(Uo),l=yo(Bo);'
   $Text = Replace-Anchor $Text $anchor ($anchor + 'if(cloneWars.drawMarcher(i,this,o,wo,xo,A$.t)||cloneWars.drawDroideka(i,this,o,wo,xo,A$.t)){Po(i);return;}')
   $anchor = 't.band&&wo(i,c(.95,-2.5),h(.95),c(.1,2.5),h(.1),2,o(t.band),!1),Po(r),Po(i),Po(l)'
   $Text = Replace-Anchor $Text $anchor ($anchor.Replace(',Po(r)', ',cloneWars.drawGuardTrail(i,this,A,o,wo,A$.t),cloneWars.drawDamage(i,this,A,o,xo,A$.t),Po(r)'))
   $anchor = 'case"skiff":case"slance":{const A=o(e.D&&e.D.palette&&e.D.palette.plasma'
-  $Text = Replace-Anchor $Text $anchor 'case"skiff":case"slance":{if(t.key==="cw_aat"||t.pkey==="cw_aat"){D=cloneWars.paintAat(d,T,S,u,M,o,a,n);break;}const A=o(e.D&&e.D.palette&&e.D.palette.plasma'
+  $Text = Replace-Anchor $Text $anchor 'case"skiff":case"slance":{if(cloneWars.isFighter(e)){D=cloneWars.paintFighter(d,u,o,a,e,A$.t),b=e.cwMuz2||b;break;}if(t.key==="cw_aat"||t.pkey==="cw_aat"){D=cloneWars.paintAat(d,T,u,S,M,o,a,n);n||cloneWars.tankEffects(u,o,a,e,A$.t);break;}const A=o(e.D&&e.D.palette&&e.D.palette.plasma'
   $anchor = 'const bz=.6,Lz=e=>e.T&&"mech"===e.T.vehicle?Dz[e.T.rig]||Dz.std:null;'
   $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVehicleRig(Dz);' + $anchor)
-  $anchor = 'Po(S),Po(u),Po(O),e._muz=K||j||'
+  $anchor = 'Po(u),Po(S),Po(O),e._muz=K||j||'
   $Text = Replace-Anchor $Text $anchor ('"cw_atrt"===t.rig&&!a&&cloneWars.paintWalkerCockpit(O,I,s,y),'+$anchor)
-  $anchor = 'case"act":this.updAct(e),this.act.A.missile&&Aye(this)&&twe(this)?t=nwe(this)'
-  $Text = Replace-Anchor $Text $anchor 'case"act":this.updAct(e),(t=cloneWars.fireMovement(this,A$.t))?t:this.act.A.missile&&Aye(this)&&twe(this)?t=nwe(this)'
-  $anchor = 'if(Xc=this.clubKit,1!==Nwe(this)||'
-  $Text = Replace-Anchor $Text $anchor 'if(Xc=this.clubKit,cloneWars.hasSaber(this)||1!==Nwe(this)||'
-  $anchor = 'finally{Ha(),hCe.on&&('
-  $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();cloneWarsForce();Ha(),hCe.on&&('
+  $anchor = 'case"act":this.updAct(e),this.act.A.missile&&Hye(this)&&gwe(this)?t=Mwe(this)'
+  $Text = Replace-Anchor $Text $anchor 'case"act":this.updAct(e),(t=cloneWars.fireMovement(this,A$.t))?t:this.act.A.missile&&Hye(this)&&gwe(this)?t=Mwe(this)'
+  $anchor = 'if(Xc=this.clubKit,1!==Kwe(this)||'
+  $Text = Replace-Anchor $Text $anchor 'if(Xc=this.clubKit,cloneWars.hasSaber(this)||1!==Kwe(this)||'
+  $anchor = 'finally{Ha(),yCe.on&&('
+  $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();cloneWarsForce();Ha(),yCe.on&&('
   $anchor = 'c=A[2];for(let A=0;A<(t.pellets||1);A++){let n=e.dx,a=e.dz,o=i;'
   $Text = Replace-Anchor $Text $anchor 'c=A[2],cw=cloneWars.beginSalvo(this);for(let A=0;A<(cw?cw.length:t.pellets||1);A++){let n=e.dx,a=e.dz,o=i;'
   $anchor = 'Ux(this,"ball",l,E,c,n*r,o,a*r,t.dmg);const s=Dx[Dx.length-1];s&&s.sh===this&&(this.muzzleWorld(),s.ox=Ub[0]-l,s.oy=Ub[1]-E,s.oz=Ub[2]-c,'
@@ -178,18 +323,133 @@ function Patch-IndexHtml {
   $Text = Replace-Anchor $Text $anchor 'Math.min(a.plasma?(cloneWars.heavyBolt(a)?6.4:4.5):5.5,(a.t-(a.rt||0))*s),cloneWars.heavyBolt(a)?1.35:1,!!a.plasma&&(cloneWars.heavyBolt(a)?3:2))'
   $anchor = 'case"sword":$c(e,-3,0,1,0,2,s("#4a3020"))'
   $Text = Replace-Anchor $Text $anchor ('case"cw_jedi_blade":case"cw_sith_blade":cloneWars.drawBlade(e,t,s,$c);break;' + $anchor)
-  $anchor = '"modern","horror","fantasy","scifi","misc"],hte=300'
-  $Text = Replace-Anchor $Text $anchor '"modern","horror","fantasy","scifi","star wars","force heroes","vehicles","misc"],hte=300'
-  $anchor = 'Ute=e=>e.custom?"custom":Cte[e.key]||e.era||"medieval";'
-  $Text = Replace-Anchor $Text $anchor 'Ute=e=>cloneWars.armoryTab(e.key)||(e.custom?"custom":Cte[e.key]||e.era||"medieval");'
-  $anchor = 'const BAe=e=>Un(e,xt[e],C0e(e)),yAe=["custom","workshop",...Ln.map(e=>e.k),"other"]'
-  $Text = Replace-Anchor $Text $anchor 'const BAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],C0e(e)),yAe=["custom","workshop","star wars","force heroes","vehicles",...Ln.map(e=>e.k),"other"]'
-  $anchor = 'window.__dbg.knobs={grade:US,lod:TLe,grass:e=>CLe=e,fit:I5};'
-  $tactics = 'void 0;const cloneWarsForce=cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,u=>u===$h||!!_U(u)||!!u.fireFlee||u.morS==="broken",()=>Db,()=>$h,(u,v,c,k)=>{const ink=hz({bolt:c});TO(v.x,v.y+1,v.z,ink.c,2.4,.25,5);if(k==="lightning"){for(let i=1;i<=6;i++){const f=i/7;aS(u.x+(v.x-u.x)*f,u.y+1.25+(v.y-u.y)*f,u.z+(v.z-u.z)*f,Math.cos(i*2.4)*.7,.3,Math.sin(i*2.4)*.7,.14,i%2?ink.c:ink.l,.24,2)}Yee.at("ehit",v.x,v.y+1,v.z,.45,.6)}},Ld,jQ);const cloneWarsSolve=Kb.prototype.solve;Kb.prototype.solve=function(){const r=cloneWarsSolve.call(this);cloneWars.poseDroidAndGuard(this,A$.t);return r;};'
+  $anchor = '"modern","horror","fantasy","scifi","misc"],Rte=300'
+  $Text = Replace-Anchor $Text $anchor '"modern","horror","fantasy","scifi","star wars","force heroes","vehicles","space fleet","misc"],Rte=300'
+  $anchor = 'wte=e=>e.custom?"custom":yte[e.key]||e.era||"medieval";'
+  $Text = Replace-Anchor $Text $anchor 'wte=e=>cloneWars.armoryTab(e.key)||(e.custom?"custom":yte[e.key]||e.era||"medieval");'
+  $anchor = 'const xAe=e=>Un(e,xt[e],s2e(e)),PAe=["custom","workshop",...Ln.map(e=>e.k),"other"]'
+  $Text = Replace-Anchor $Text $anchor 'const xAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],s2e(e)),PAe=["custom","workshop","star wars","force heroes","vehicles","space fleet",...Ln.map(e=>e.k),"other"]'
+  # Space battlefield
+  $anchor = '"volcanic","alien","tech"],qu={k:"temperate"}'
+  $Text = Replace-Anchor $Text $anchor '"volcanic","alien","tech","space"],qu={k:"temperate"}'
+  $anchor = 'tech:I("TECH")},yne='
+  $Text = Replace-Anchor $Text $anchor 'tech:I("TECH"),space:I("SPACE")},yne='
+  $anchor = 'tech:"TECH"},bhe='
+  $Text = Replace-Anchor $Text $anchor 'tech:"TECH",space:"SPACE"},bhe='
+  $anchor = 'tech:I("TECH")},rbe='
+  $Text = Replace-Anchor $Text $anchor 'tech:I("TECH"),space:I("SPACE")},rbe='
+  $anchor = 'tech:I("TECH")}[t]'
+  $Text = Replace-Anchor $Text $anchor 'tech:I("TECH"),space:I("SPACE")}[t]'
+  $anchor = 'hedge:[.8,.84,.9],tree:8}}'
+  $Text = Replace-Anchor $Text $anchor 'hedge:[.8,.84,.9],tree:8},space:{haze:["#070914",.92],rocks:0,rock:"#3a3d52"}}'
+  $anchor = 'vd={volcanic:['
+  $Text = Replace-Anchor $Text $anchor 'vd={space:["#1a1e36","#222745","#151930","#2b3154","#1e2240","#252b4a"],volcanic:['
+  $anchor = 'const r=qu.k;if("temperate"===r||"arctic"===r)return e;'
+  $Text = Replace-Anchor $Text $anchor 'const r=qu.k;if("space"===r){const h=Math.abs(43758.5453*Math.sin(12.9898*Math.floor(2.5*t)+78.233*Math.floor(2.5*A)))%1,q=fd(.035*t+5,.035*A+9),w=fd(.02*t+31,.02*A+17);if(h>.994)return h>.998?[236,242,255]:[150,170,220];return[8+46*Ta(.55,.8,w)|0,10+12*Ta(.5,.75,q)|0,24+52*Ta(.45,.8,q)|0]}if("temperate"===r||"arctic"===r)return e;'
+  $anchor = 'function OS(e){const t=qu.k,'
+  $Text = Replace-Anchor $Text $anchor 'function OS(e){if("space"===qu.k)return[];const t=qu.k,'
+  # Real debris: register part pictures in the prop atlas and throw them with the game physics
+  $anchor = 'if(A.rest)continue;A.t+=e,A.vy-=Yn*e,'
+  $Text = Replace-Anchor $Text $anchor 'if(A.rest)continue;if(A.S.cwPart&&"space"===qu.k){cloneWars.drift(A,e,Ld(A.x,A.z));continue}A.t+=e,A.vy-=Yn*e,'
+  # Keep redrawing while a mod animation is running
+  $anchor = 't.dirty=!1,t.rdOwe=!1,t.rdF=kLe,!t.alive&&t.settled&&(t.frozen=!0)'
+  $Text = Replace-Anchor $Text $anchor 't.dirty=!!t.cwAnim,t.rdOwe=!1,t.rdF=kLe,!t.alive&&t.settled&&!t.cwAnim&&(t.frozen=!0)'
+  # The game swaps ground vehicles for its own 3D models; mod vehicles must keep their pictures
+  # The game draws (and plays) every hovering unit as a flying saucer: the mod's ships are not saucers, but still fly
+  $anchor = 'nOe=e=>!(!e.T||!e.T.hover),'
+  $Text = Replace-Anchor $Text $anchor 'nOe=e=>!(!e.T||!e.T.hover||/^cw_/.test(e.T.pkey||e.T.key||"")),'
+  $anchor = 'return(nOe(this)||aOe(this))&&this.alive'
+  $Text = Replace-Anchor $Text $anchor 'return(nOe(this)||aOe(this)||this.T&&this.T.hover)&&this.alive'
+  # Walkers and the hover tank drive themselves: stand off instead of walking into the enemy
+  $anchor = 'function UY(e,t){if(e.mflash='
+  $Text = Replace-Anchor $Text $anchor 'function UY(e,t){if(/^cw_/.test(e.T.pkey||e.T.key||"")&&!e.T.hover&&"mech"!==e.T.vehicle)return cloneWars.driveArmor(e,t,PY,Db,A$.phase);if(e.mflash='
+  # Outer space is drawn as depth: stars and a planet behind the fleet instead of ground
+  $anchor = 'const CT=new e.Scene;CT.matrixAutoUpdate=!1;'
+  $Text = Replace-Anchor $Text $anchor 'const CT=new e.Scene;CT.matrixAutoUpdate=!1;window.__cwThree=e;'
+  $anchor = 'bT.lost||Cu.render();'
+  $Text = Replace-Anchor $Text $anchor 'cloneWars.spaceSky(window.__cwThree,CT,BT,!!window.__cwSpace,performance.now()/1e3,window.__cwSpaceKey);bT.lost||Cu.render();'
+  # Space battles are always fought on the widest map
+  $anchor = 'if(jA&&jA.edit)return jA.edit.z;'
+  $Text = Replace-Anchor $Text $anchor 'if(jA&&jA.edit)return jA.edit.z;if(jA&&"space"===jA.biome)return"l";'
+  $anchor = 'const hZ=e=>!!e.T&&!!e.T.vehicle&&"mech"!==e.T.vehicle&&!e.T.hover;'
+  $Text = Replace-Anchor $Text $anchor 'const hZ=e=>!!e.T&&!!e.T.vehicle&&"mech"!==e.T.vehicle&&!e.T.hover&&!/^cw_/.test(e.T.pkey||e.T.key||"");'
+  # A separate, empty space map
+  $anchor = 'let jA=KA.field;'
+  $Text = Replace-Anchor $Text $anchor 'let jA=KA.field;Object.assign(KA,{cw_geonosis:{key:"cw_geonosis",name:"GEONOSIS WASTES",era:"modern",biome:"desert",trees:.15,cover:1,craters:.8,pond:0,road:0,ruin:0,rocks:34,tufts:.15,fog:"#c48a5e",ffa:[3,4],blurb:"GEONOSIS: RED ROCK, BOULDERS AND SHELL HOLES UNDER A DUSTY SKY."},cw_felucia:{key:"cw_felucia",name:"FELUCIA JUNGLE",era:"modern",biome:"alien",trees:1,cover:.6,craters:.15,pond:1,road:0,ruin:0,rocks:6,tufts:1.8,fog:"#7a86b0",ffa:[3,4],blurb:"FELUCIA: GIANT FUNGI AND CRYSTALS, THICK UNDERGROWTH AND A STILL POOL."},cw_space_deathstar:{key:"cw_space_deathstar",name:"DEATH STAR ORBIT",era:"modern",biome:"space",trees:0,cover:0,craters:0,pond:0,road:0,ruin:0,rocks:0,tufts:0,minSz:"h",fog:"#070914",blurb:"OUTER SPACE: OPEN VOID FOR THE FLEETS. NO TRENCHES, NO HILLS, NO COVER.",fit:e=>e.every(e=>e&&/^cw_(rebels|empire)$/.test(e.src||e.key))},cw_space_ice:{key:"cw_space_ice",name:"ICE WORLD ORBIT",era:"modern",biome:"space",trees:0,cover:0,craters:0,pond:0,road:0,ruin:0,rocks:0,tufts:0,minSz:"h",fog:"#070914",blurb:"OUTER SPACE: OPEN VOID FOR THE FLEETS. NO TRENCHES, NO HILLS, NO COVER.",fit:e=>e.every(e=>e&&/^cw_(rebels|empire)$/.test(e.src||e.key))},cw_space_desert:{key:"cw_space_desert",name:"DESERT WORLD ORBIT",era:"modern",biome:"space",trees:0,cover:0,craters:0,pond:0,road:0,ruin:0,rocks:0,tufts:0,minSz:"h",fog:"#070914",blurb:"OUTER SPACE: OPEN VOID FOR THE FLEETS. NO TRENCHES, NO HILLS, NO COVER.",fit:e=>e.every(e=>e&&/^cw_(rebels|empire)$/.test(e.src||e.key))},cw_space:{key:"cw_space",name:"OUTER SPACE",era:"modern",biome:"space",trees:0,cover:0,craters:0,pond:0,road:0,ruin:0,rocks:0,tufts:0,minSz:"h",fog:"#070914",blurb:"OUTER SPACE: OPEN VOID FOR THE FLEETS. NO TRENCHES, NO HILLS, NO COVER.",fit:e=>e.every(e=>e&&/^cw_(rebels|empire)$/.test(e.src||e.key))}});'
+  # Remember that the battle is in space
+  $anchor = 'qu.k=_u();'
+  $Text = Replace-Anchor $Text $anchor 'qu.k=_u();window.__cwSpace="space"===qu.k,window.__cwSpaceKey=jA&&jA.key;'
+  # The camera frames the whole fleet unless the player moves it
+  $anchor = '"victory"!==A$.phase&&"fade"!==A$.phase||(n=44)}const a="duel"===tH.dm&&!tH.manual,'
+  $Text = Replace-Anchor $Text $anchor '"victory"!==A$.phase&&"fade"!==A$.phase||(n=44)}if(window.__cwSpace&&!tH.manual&&("fight"===A$.phase||"deploy"===A$.phase)){const cwv=cloneWars.fleetView(Db);cwv&&(t=cwv[0],A=cwv[1],n=cwv[2])}const a="duel"===tH.dm&&!tH.manual,'
+  # Walkers and tanks fire over walls instead of standing silent behind them
+  $anchor = 'if(!Hye(e)&&!MY(e,t,A,a,c,h))return ya.objHold='
+  $Text = Replace-Anchor $Text $anchor 'if(!Hye(e)&&!/^cw_/.test(e.T.pkey||e.T.key||"")&&!MY(e,t,A,a,c,h))return ya.objHold='
+  # A big walker needs more rectangles than a man
+  $anchor = 'const bo=4096;function Lo()'
+  $Text = Replace-Anchor $Text $anchor 'const bo=8192;function Lo()'
+
+  # No close-up of a dying ship: the camera stays on the fleets
+  $anchor = 'function OH(e,t,A,n,a){if(tH.manual)return;'
+  $Text = Replace-Anchor $Text $anchor 'function OH(e,t,A,n,a){if(tH.manual||window.__cwSpace)return;'
+  # The main menu always opens on one of the game's own tracks
+  $anchor = 'o=I,s=vee[a],r=n?n[1]%s.length:D.peek(a,s.length);'
+  $Text = Replace-Anchor $Text $anchor 'o=I,s=vee[a],r=N&&s.some(x=>x.includes("smm_hype-seed990101"))?s.findIndex(x=>x.includes("smm_hype-seed990101")):n?n[1]%s.length:D.peek(a,s.length);'
+  # Leaving the menu gives the player their setup back
+  $anchor = 'title(e){e!==N&&(N=e,e&&C())}'
+  $Text = Replace-Anchor $Text $anchor 'title(e){e!==N&&(N=e,e&&(H=null,C()))}'
+  $anchor = 'function eee(){ree.g&&uee(),'
+  $Text = Replace-Anchor $Text $anchor 'function eee(){ree.g&&uee(),cloneWars.titleEnd(g$),'
+
+  # In a fighter's cockpit the camera sits behind the ship
+  $anchor = 'BT.position.set(i,E,l),BT.lookAt(tH.tx,tH.ty,tH.tz),BT.updateMatrixWorld(),'
+  $Text = Replace-Anchor $Text $anchor 'BT.position.set(i,E,l),BT.lookAt(tH.tx,tH.ty,tH.tz),cloneWars.pilotCamera(BT),BT.updateMatrixWorld(),'
+
+  # The title picture: on screen from the first frame, while the battle behind it is built
+  $picture = Join-Path $repoRoot 'intro\splash.jpg'
+  if (Test-Path -LiteralPath $picture) {
+    $style = '<style>#cwIntro{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;animation:cwGone 1s ease 40s forwards}#cwIntro img{position:absolute;inset:0;width:100%;height:100%;opacity:0}#cwIntro .cwMain{object-fit:contain;animation:cwIn 1.2s ease .1s forwards}#cwIntro .cwSlide{object-fit:cover;filter:brightness(.42) saturate(.8);animation:cwSlide 14s linear infinite}#cwIntro::after{content:"";position:absolute;inset:0;z-index:1;background:#000;opacity:0}#cwIntro.leave{animation:cwGone 2s ease-in-out 1.2s forwards}#cwIntro.leave::after{animation:cwShade 1.2s ease-in-out forwards}@keyframes cwIn{from{opacity:0;transform:scale(1.07)}to{opacity:1;transform:scale(1)}}@keyframes cwSlide{0%{opacity:0;transform:scale(1)}7%{opacity:1}25%{opacity:1}32%{opacity:0;transform:scale(1.06)}100%{opacity:0}}@keyframes cwShade{to{opacity:1}}@keyframes cwGone{to{opacity:0;visibility:hidden}}</style>'
+    $asData = { param($file) 'data:image/jpeg;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($file)) }
+    $shots = '<img class="cwMain" alt="" src="' + (& $asData $picture) + '">'
+    # While loading drags on, dimmed pictures take turns over the title picture
+    $delays = @('4.2s', '7.7s', '11.2s', '14.7s')
+    for ($i = 0; $i -lt 4; $i++) {
+      $slide = Join-Path $repoRoot ('intro\slide' + ($i + 1) + '.jpg')
+      if (Test-Path -LiteralPath $slide) { $shots += '<img class="cwSlide" alt="" style="animation-delay:' + $delays[$i] + '" src="' + (& $asData $slide) + '">' }
+    }
+    $intro = $style + '<div id="cwIntro">' + $shots + '</div>'
+    $anchor = '<body class="booting">'
+    $Text = Replace-Anchor $Text $anchor ($anchor + $intro)
+  }
+
+  # Fleets fight only in space, and space is only for fleets
+  $anchor = 'function*R_(e){A$.vHeld=0,'
+  $Text = Replace-Anchor $Text $anchor 'function*R_(e){cloneWars.fleetRule(g$,xt,"undefined"!=typeof G7&&G7.open);A$.vHeld=0,'
+  # Ships cast no shadow on a floor that is not there
+  $anchor = 'if(t.fly||t.T.hover||t.T.glide)return A[n]=s,'
+  $Text = Replace-Anchor $Text $anchor 'if(window.__cwSpace)return A[n]=s,A[n+1]=A[n+2]=0,void(A[n+3]=0);if(t.fly||t.T.hover||t.T.glide)return A[n]=s,'
+  # Space is flat: no hills and no mountains on the horizon
+  $anchor = 'function Dd(e,t){const A=t-gd.cz;let n=1.6+'
+  $Text = Replace-Anchor $Text $anchor 'function Dd(e,t){if(window.__cwSpace)return 1.3;const A=t-gd.cz;let n=1.6+'
+  # Nobody digs trenches in space
+  $anchor = 'if(!g$.dig)return kDt.call(this,e);'
+  $Text = Replace-Anchor $Text $anchor 'if(!g$.dig||"space"===qu.k)return kDt.call(this,e);'
+  # Mod vehicles hold their distance instead of driving up to a blocked target
+  $anchor = 'if(!n.ram){const o=function(e,t,A,n,a,o){'
+  $Text = Replace-Anchor $Text $anchor 'if(!n.ram&&!/^cw_/.test(n.pkey||n.key||"")){const o=function(e,t,A,n,a,o){'
+  # Mod vehicles turn to face their target much faster
+  $anchor = 'const n=xue[e.T.mbt?"mbt":e.T.vehicle]||xue.tank;'
+  $Text = Replace-Anchor $Text $anchor 'const n=/^cw_/.test(e.T.pkey||e.T.key||"")?{t:1.2,acc:1.4,tr:2.4}:xue[e.T.mbt?"mbt":e.T.vehicle]||xue.tank;'
+  # A blast cannot knock the head off a B2
+  $anchor = 't.sev.hd||t.T.vehicle||t.T.beast||t.T.big||t.fly&&"bats"===t.kind||(t.severHead(c,h),t.hp=0)'
+  $Text = Replace-Anchor $Text $anchor 't.sev.hd||t.T.vehicle||t.T.beast||t.T.big||"cw_super_droid"===(t.T.pkey||t.T.key)||t.fly&&"bats"===t.kind||(t.severHead(c,h),t.hp=0)'
+  $anchor = 'window.__dbg.knobs={grade:Uu,lod:xLe,grass:e=>_Le=e,fit:I5};'
+  $tactics = 'void 0;const cloneWarsForce=cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,S=>S===$h||!!_U(S)||!!S.fireFlee||S.morS==="broken",()=>Db,()=>$h,(S,v,c,k)=>{const ink=hz({bolt:c});TO(v.x,v.y+1,v.z,ink.c,2.4,.25,5);if(k==="lightning"){for(let i=1;i<=6;i++){const f=i/7;au(S.x+(v.x-S.x)*f,S.y+1.25+(v.y-S.y)*f,S.z+(v.z-S.z)*f,Math.cos(i*2.4)*.7,.3,Math.sin(i*2.4)*.7,.14,i%2?ink.c:ink.l,.24,2)}zee.at("ehit",v.x,v.y+1,v.z,.45,.6)}},Ld,jQ);const cloneWarsSolve=Kb.prototype.solve;Kb.prototype.solve=function(){const r=cloneWarsSolve.call(this);cloneWars.poseDroidAndGuard(this,A$.t);return r;};cloneWars.installDebris(Kb,(k,r,f)=>{if(!Xh[k]){_h(k,r,.3,()=>{const l=yo(ko);f((x,y,c)=>xo(l,x,y,1,1,c,!1));Po(l)});Xh[k].cwPart=1}},(k,sc,p,vx,vy,vz,spin)=>mx(k,sc,p,vx,vy,vz,spin,null,null),()=>"space"===qu.k);cloneWars.installFlight(Kb,()=>A$,()=>Db,()=>({x:Sd,z:Od,cz:gd.cz}),()=>$h,(S,x,y,z,vx,vy,vz,w)=>{Ux(S,"ball",x,y,z,vx,vy,vz,w.dmg);const s=Dx[Dx.length-1];s&&s.sh===S&&(s.tr=!0,s.plasma=!0,s.ox=s.oy=s.oz=0);zee.at(w.sound,x,y,z,.6,.5)},Ft);'
   return (Replace-Anchor $Text $anchor ($tactics + $anchor))
 }
 Write-Host "Patching app.asar from app.asar.bak..."
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+Write-Host "Clone Wars v1.0.0: fleets, heroes and title screen" -ForegroundColor Cyan
 $tmpAsar = "$asarPath.tmp"
 
 $fsIn = [System.IO.File]::OpenRead($bakPath)

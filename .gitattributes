@@ -1,0 +1,4 @@
+# cmd needs CRLF, in checkouts and in the source zip the installer downloads
+*.bat text eol=crlf
+# the installer does not need the pictures for this page
+docs/ export-ignore
