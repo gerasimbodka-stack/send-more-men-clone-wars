@@ -445,12 +445,12 @@ function Patch-IndexHtml {
   # The title picture: on screen from the first frame, while the battle behind it is built
   $picture = Join-Path $repoRoot 'intro\splash.jpg'
   if (Test-Path -LiteralPath $picture) {
-    $style = '<style>#cwIntro{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;animation:cwFallback 1.6s ease-in-out 40s forwards}#cwIntro img{position:absolute;inset:0;width:100%;height:100%;opacity:0}#cwIntro .cwMain{object-fit:contain;animation:cwIn .75s ease-out forwards}#cwIntro .cwSlide{object-fit:cover;filter:brightness(.42) saturate(.8);animation:cwSlide 14s linear infinite}#cwIntro.leave{animation:cwReveal 1.6s ease-in-out forwards}#cwIntro.leave .cwSlide{animation-play-state:paused}@keyframes cwIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}@keyframes cwSlide{0%{opacity:0;transform:scale(1)}7%{opacity:1}25%{opacity:1}32%{opacity:0;transform:scale(1.06)}100%{opacity:0}}@keyframes cwFallback{to{opacity:0;visibility:hidden}}@keyframes cwReveal{to{opacity:0;visibility:hidden}}</style>'
+    $style = '<style>#cwIntro{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;animation:cwFallback 1.6s ease-in-out 40s forwards}#cwIntro img{position:absolute;inset:0;width:100%;height:100%;opacity:0}#cwIntro .cwMain{object-fit:contain;animation:cwIn .75s ease-out forwards,cwOut .3s linear 1.65s forwards}#cwIntro .cwSlide{object-fit:cover;filter:brightness(.42) saturate(.8);animation:cwSlide 8.4s linear infinite}#cwIntro::after{content:"";position:absolute;inset:0;background:#000;opacity:0}#cwIntro.leave{animation:cwReveal 2.8s ease-in-out .9s forwards}#cwIntro.leave::after{animation:cwShade .9s ease-in-out forwards}@keyframes cwOut{to{opacity:0}}@keyframes cwShade{to{opacity:1}}#cwIntro.leave .cwSlide{animation-play-state:paused}@keyframes cwIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}@keyframes cwSlide{0%{opacity:0;transform:scale(1)}4.7%{opacity:1}16.7%{opacity:1}21.4%{opacity:0;transform:scale(1.06)}100%{opacity:0}}@keyframes cwFallback{to{opacity:0;visibility:hidden}}@keyframes cwReveal{to{opacity:0;visibility:hidden}}</style>'
     $asData = { param($file) 'data:image/jpeg;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($file)) }
     $shots = '<img class="cwMain" alt="" src="' + (& $asData $picture) + '">'
-    # While loading drags on, dimmed pictures take turns over the title picture
-    $delays = @('4.2s', '7.7s', '11.2s', '14.7s')
-    for ($i = 0; $i -lt 4; $i++) {
+    # After the title picture, dimmed pictures take turns while the battle gets going
+    $delays = @('1.4s', '2.8s', '4.2s', '5.6s', '7s', '8.4s')
+    for ($i = 0; $i -lt $delays.Count; $i++) {
       $slide = Join-Path $repoRoot ('intro\slide' + ($i + 1) + '.jpg')
       if (Test-Path -LiteralPath $slide) { $shots += '<img class="cwSlide" alt="" style="animation-delay:' + $delays[$i] + '" src="' + (& $asData $slide) + '">' }
     }
@@ -486,7 +486,7 @@ function Patch-IndexHtml {
 }
 Write-Host "Patching app.asar from app.asar.bak..."
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-Write-Host "Clone Wars mod v1.1.2: live fighter instruments" -ForegroundColor Cyan
+Write-Host "Clone Wars mod v1.1.3: longer title sequence" -ForegroundColor Cyan
 $tmpAsar = "$asarPath.tmp"
 
 $fsIn = [System.IO.File]::OpenRead($bakPath)

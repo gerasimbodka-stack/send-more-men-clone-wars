@@ -1557,12 +1557,12 @@ const cloneWars = (() => {
     if(!card?.classList)return;
     const shown=performance.now();
     card.addEventListener('animationend',event=>{
-      if(event.target===card)card.remove();
+      if(event.target===card&&!event.pseudoElement)card.remove();
     });
     const wait=()=>{
       const age=performance.now()-shown;
       const ready=!document.body.classList.contains('booting')&&!window.__tb?.state?.()?.g;
-      if(age>=25000||age>=950&&ready){
+      if(age>=25000||age>=9800&&ready){
         requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.add('leave')));
       }else setTimeout(wait,100);
     };
@@ -1794,9 +1794,9 @@ const cloneWars = (() => {
       instruments.charge.classList.toggle('active',path.reload>.025);
     }
     const hasMouse=pilot.lock&&document.pointerLockElement===pilot.lock;
-    const hint=!open?'':!unit?(pilot.want?'Ожидание запуска истребителя':'V — сесть в истребитель'):!unit.alive?'ИСТРЕБИТЕЛЬ СБИТ':
-      (hasMouse?'ЛКМ / пробел — огонь':'Клик — захват мыши · пробел — огонь')+
-      (pilot.chase?' · B — кабина':' · B — вид сзади')+' · N — сменить · V / Esc — выйти';
+    const hint=!open?'':!unit?(pilot.want?'Waiting for a fighter to launch':'V — take a fighter'):!unit.alive?'FIGHTER DOWN':
+      (hasMouse?'LMB / Space — fire':'Click — capture mouse · Space — fire')+
+      (pilot.chase?' · B — cockpit':' · B — chase view')+' · N — next · V / Esc — leave';
     if(hint!==pilot.hint){pilot.hint=hint;hud.querySelector('.cw-flight-help').textContent=hint;}
   }
   function setFlightGauge(gauge,text,fill) {
@@ -4259,14 +4259,14 @@ const cloneWars = (() => {
       '#cw-player.open .cw-panel{display:block}#cw-player .cw-name{margin:6px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#cw-player input[type=range]{width:100%}';
     document.head.appendChild(style);
     const box=document.createElement('div');box.id='cw-player';
-    box.innerHTML='<div class="cw-panel"><b>CLONE WARS · МУЗЫКА</b><div class="cw-name"></div><button data-a="play">▶ / ❚❚</button> <button data-a="next">▶▶</button> <label>+ треки<input type="file" accept="audio/*" multiple hidden></label> <button data-a="clear">очистить</button><input type="range" min="0" max="100" value="40"></div><button data-a="open">♫</button>';
+    box.innerHTML='<div class="cw-panel"><b>CLONE WARS · MUSIC</b><div class="cw-name"></div><button data-a="play">▶ / ❚❚</button> <button data-a="next">▶▶</button> <label>+ tracks<input type="file" accept="audio/*" multiple hidden></label> <button data-a="clear">clear</button><input type="range" min="0" max="100" value="40"></div><button data-a="open">♫</button>';
     document.body.appendChild(box);
     // clicks and keys on the player stay out of the game
     for(const type of ['pointerdown','pointerup','mousedown','mouseup','click','wheel','keydown','keyup'])box.addEventListener(type,e=>e.stopPropagation());
     const name=box.querySelector('.cw-name'), volume=box.querySelector('input[type=range]'), picker=box.querySelector('input[type=file]');
     const audio=new Audio();
     let own=[], at=0, playing=false, synth=null;
-    const title=()=>{name.textContent=own.length?(at+1)+'/'+own.length+' '+own[at].name:'наш марш (добавьте свои треки)';};
+    const title=()=>{name.textContent=own.length?(at+1)+'/'+own.length+' '+own[at].name:'our march (add your own tracks)';};
     const loud=()=>volume.value/100;
     function march() {
       // an original tune written for the mod, made on the spot
