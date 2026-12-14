@@ -1571,12 +1571,12 @@ const cloneWars = (() => {
 
   // ---------- first-person fighter controls ----------
   const pilot={
-    unit:null,held:new Set(),trigger:false,want:false,next:false,roll:false,
+    unit:null,held:new Set(),trigger:false,want:false,next:false,roll:false,chase:false,
     yaw:0,pitch:0,motionX:0,motionY:0,lock:null,render:null,hud:null,n:null,lostAt:null
   };
   const pilotKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyR','KeyF','Space','ShiftLeft','ShiftRight','KeyC','KeyX']);
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-  const PILOT_BOOST=1.25, MAX_PITCH=.46, MOUSE_RATE=.0028;
+  const PILOT_BOOST=1.25, MAX_PITCH=.46, MOUSE_RATE=.0028, PILOT_AIM_RANGE=90;
   const cockpitOpen=()=>typeof window!=='undefined'&&window.__cwSpace&&!window.__cwTitle;
   const pilotable=(u,player)=>u!==player&&u.alive&&!u.gone&&!u.cwDocked&&u.cwFly&&flight[unitKey(u)]&&!flight[unitKey(u)].big;
 
@@ -1624,6 +1624,7 @@ const cloneWars = (() => {
     }
     if(!pilot.unit)return false;
     if(code==='KeyN'){if(down&&!repeat)pilot.next=true;return true;}
+    if(code==='KeyB'){if(down&&!repeat)pilot.chase=!pilot.chase;return true;}
     if(!pilotKeys.has(code))return false;
     if(down)pilot.held.add(code);else pilot.held.delete(code);
     if(code==='KeyC'&&down&&!repeat)pilot.roll=true;
@@ -1707,7 +1708,7 @@ const cloneWars = (() => {
     const weapon=weapons?.[unit.T.main];
     if(p.reload>0||!(pilot.trigger||held('Space'))||!weapon||!shoot)return;
     p.reload=.13;
-    const range=90, aim=range*Math.cos(p.pitch);
+    const range=PILOT_AIM_RANGE, aim=range*Math.cos(p.pitch);
     const mark={x:p.x+Math.cos(p.h)*aim,z:p.z+Math.sin(p.h)*aim,y:unit.y+.55*(unit.sc||1)+range*Math.sin(p.pitch),bodyH:()=>0};
     for(const side of [1,-1])bolt(unit,mark,{...weapon,spread:.002},shoot,2,side,null);
     unit.lastShotT=t;unit.mflash=.05;
@@ -1738,9 +1739,15 @@ const cloneWars = (() => {
     if(!unit?.cwFly)return false;
     const view=pilot.render=updateFighterPose(pilot.render,unit,now);
     const cos=Math.cos(view.pitch), fx=Math.cos(view.yaw)*cos, fy=Math.sin(view.pitch), fz=Math.sin(view.yaw)*cos;
-    camera.position.set(view.x+fx*.65,view.y+.34+fy*.65,view.z+fz*.65);
     camera.up.set(0,1,0);
-    camera.lookAt(camera.position.x+fx,camera.position.y+fy,camera.position.z+fz);
+    if(pilot.chase){
+      const size=SHIP[unitKey(unit)][1], distance=size*1.7;
+      camera.position.set(view.x-fx*distance,view.y-fy*distance+size*.48,view.z-fz*distance);
+      camera.lookAt(view.x+fx*PILOT_AIM_RANGE,view.y+fy*PILOT_AIM_RANGE,view.z+fz*PILOT_AIM_RANGE);
+    }else{
+      camera.position.set(view.x+fx*.65,view.y+.34+fy*.65,view.z+fz*.65);
+      camera.lookAt(camera.position.x+fx,camera.position.y+fy,camera.position.z+fz);
+    }
     camera.updateMatrixWorld();
     return true;
   }
@@ -1757,6 +1764,7 @@ const cloneWars = (() => {
     const open=cockpitOpen(), unit=pilot.unit;
     hud.hidden=!open;
     hud.dataset.ship=open&&unit?(unitKey(unit)==='cw_tie'?'tie':'xwing'):'';
+    hud.dataset.view=pilot.chase?'chase':'cockpit';
     const stats=open&&unit?[Math.round(unit.cwFly?.v||0),Math.max(0,Math.round(unit.hp/(unit.cwMax||1)*100))]:null;
     const text=stats?String(stats[0])+'  SPD|'+String(stats[1])+'%  HULL':'';
     if(text!==pilot.readout){
@@ -1768,7 +1776,8 @@ const cloneWars = (() => {
     }
     const hasMouse=pilot.lock&&document.pointerLockElement===pilot.lock;
     const hint=!open?'':!unit?(pilot.want?'Ожидание запуска истребителя':'V — сесть в истребитель'):!unit.alive?'ИСТРЕБИТЕЛЬ СБИТ':
-      (hasMouse?'ЛКМ / пробел — огонь':'Клик — захват мыши · пробел — огонь')+' · N — сменить · V / Esc — выйти';
+      (hasMouse?'ЛКМ / пробел — огонь':'Клик — захват мыши · пробел — огонь')+
+      (pilot.chase?' · B — кабина':' · B — вид сзади')+' · N — сменить · V / Esc — выйти';
     if(hint!==pilot.hint){pilot.hint=hint;hud.querySelector('.cw-flight-help').textContent=hint;}
   }
   // Fleets fight only in open space, and only fleets fight there
@@ -2585,7 +2594,8 @@ const cloneWars = (() => {
         mesh.position.set(path?path.x:unit.x,(unit.y||0)+.55*(unit.sc||1),path?path.z:unit.z);
         mesh.rotation.set(unit.cwBankNow+(dead||0)*.12,-(path?path.h:unit.face||0)+(dead||0)*.05,unit.cwPitch-(dead||0)*.04);
       }else{
-        const view=mesh.userData.flightPose=updateFighterPose(mesh.userData.flightPose,unit,renderTime);
+        const view=mesh.userData.flightPose=(unit===pilot.unit&&pilot.render)||
+          updateFighterPose(mesh.userData.flightPose,unit,renderTime);
         mesh.position.set(view.x,view.y,view.z);
         mesh.rotation.set(view.bank+roll,-view.yaw,view.pitch);
       }
@@ -2595,7 +2605,7 @@ const cloneWars = (() => {
       mesh.material.color.setScalar(dead!=null?Math.max(.28,1-dead*.4):!big&&hurtAge(unit,simClock())<.06?1.2:1);
       wound(three,scene,unit,mesh,big,now);
       chipHull(three,scene,unit,mesh,kind,big);
-      if(unit===pilot.unit)mesh.visible=false;
+      if(unit===pilot.unit&&!pilot.chase)mesh.visible=false;
     }
   }
 

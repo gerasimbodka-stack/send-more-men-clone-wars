@@ -61,6 +61,7 @@ In a space battle:
 | Key | Action |
 |---|---|
 | **V** / **Esc** | **V** enters the cockpit; either key leaves it |
+| **B** | Switch between the cockpit and the forward-facing chase camera |
 | **N** | Switch to the next friendly fighter |
 | Mouse | Aim and steer. Click to capture the mouse if needed |
 | **A D** or **← →** | Turn left and right |

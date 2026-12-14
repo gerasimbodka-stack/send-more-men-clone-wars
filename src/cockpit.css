@@ -1,6 +1,7 @@
 #cw-cockpit {
   position: fixed;
   inset: 0;
+  overflow: hidden;
   z-index: 20;
   pointer-events: none;
   color: #d3efff;
@@ -13,7 +14,10 @@
   background-size: 100% 100%;
 }
 
-#cw-cockpit[data-ship="xwing"] .cw-cabin { background-image: url("CW_XWING_CABIN"); }
+#cw-cockpit[data-ship="xwing"] .cw-cabin {
+  background-image: url("CW_XWING_CABIN");
+  transform: scale(1.23, 1.12);
+}
 #cw-cockpit[data-ship="tie"] .cw-cabin { background-image: url("CW_TIE_CABIN"); }
 #cw-cockpit[data-ship="tie"] { color: #ffe4d7; }
 
@@ -49,3 +53,5 @@
 
 #cw-cockpit[data-ship=""] :is(.cw-cabin, .cw-reticle, .cw-flight-readout) { display: none; }
 #cw-cockpit[data-ship=""] .cw-flight-help { bottom: 92px; }
+#cw-cockpit[data-view="chase"] .cw-cabin { display: none; }
+#cw-cockpit[data-view="chase"] .cw-flight-readout { text-shadow: 0 1px 5px #000; }

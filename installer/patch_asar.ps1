@@ -486,7 +486,7 @@ function Patch-IndexHtml {
 }
 Write-Host "Patching app.asar from app.asar.bak..."
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-Write-Host "Clone Wars mod v1.1.0: first-person flight and cockpit artwork" -ForegroundColor Cyan
+Write-Host "Clone Wars mod v1.1.1: cockpit and chase camera" -ForegroundColor Cyan
 $tmpAsar = "$asarPath.tmp"
 
 $fsIn = [System.IO.File]::OpenRead($bakPath)
