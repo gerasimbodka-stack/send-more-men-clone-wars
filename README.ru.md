@@ -87,4 +87,4 @@ Windows может предупредить о скачанном скрипте
 - Только локальный Custom Battle.
 - Это неофициальный фанатский проект. Он не связан с Lucasfilm, Disney и разработчиками SEND MORE MEN. «Звёздные войны» и связанные изображения принадлежат правообладателям.
 
-<a href="https://boosty.to/altart/donate"><img src="docs/branding/boosty-altart.jpg" alt="Поддержать на Boosty" width="420"></a>
+<a href="https://boosty.to/altart/donate"><img src="docs/branding/boosty-altart.jpg" alt="Поддержать на Boosty"></a>

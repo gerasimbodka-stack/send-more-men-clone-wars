@@ -88,4 +88,4 @@ Run `uninstall_mod.bat` from the release ZIP. It restores the saved original arc
 - Gameplay and sprite data are in `src/clone-wars.js`.
 - This is an unofficial fan project, not affiliated with Lucasfilm, Disney or the developers of SEND MORE MEN. Star Wars and its artwork belong to their owners.
 
-<a href="https://boosty.to/altart/donate"><img src="docs/branding/boosty-altart.jpg" alt="Support on Boosty" width="420"></a>
+<a href="https://boosty.to/altart/donate"><img src="docs/branding/boosty-altart.jpg" alt="Support on Boosty"></a>
