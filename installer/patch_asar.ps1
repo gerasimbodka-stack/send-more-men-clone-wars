@@ -316,123 +316,123 @@ function Patch-IndexHtml {
   $anchor = "; object-src 'none';"
   $Text = Replace-Anchor $Text $anchor (" 'sha256-$startupHash'" + $anchor)
 
-  $anchor = 'for(const USt in xt){const BSt=xt[USt];'
+  $anchor = 'for(const fOt in xt){const gOt=xt[fOt];gOt.key=fOt;'
   $Text = Replace-Anchor $Text $anchor ($modSource + [char]10 + 'cloneWars.registerArmies(xt,Ft,Gt);' + $anchor)
 
-  $anchor = 'const dte=["line","column","wedge","loose","horns","schiltron"],Tte=Object.keys(xt).filter(q)'
+  $anchor = 'const mte=["line","column","wedge","loose","horns","schiltron"],fte=Object.keys(xt).filter(q)'
   $combat = 'const cloneWarsFlush=cloneWars.installCombat(Kb,()=>A$,Ux,Dx,(p,c,r)=>{const ink=hz({bolt:c});TO(p.x,p.y,p.z,ink.c,2.8,.18,r);for(let i=0;i<6;i++)au(p.x,p.y,p.z,Math.cos(i*2.4)*2,1+i*.7,Math.sin(i*2.4)*2,.075,i%2?ink.c:ink.l,.22,2)});'
   $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVisuals(dh,Th,Uh,td,oh,rh,xo,Bh,Cc,kc-1);' + $combat + $anchor)
-  $anchor = 'draw(){const e=this.j,t=this.pal,A=this.dir,n=this.sev,a=this.G;Ad=this.flash>0,c2=t,this.cwO=null;const o=nd,s=vi(this),r=yo(Co),i=yo(Uo),l=yo(Bo);'
-  $Text = Replace-Anchor $Text $anchor ($anchor + 'if(cloneWars.drawMarcher(i,this,o,wo,xo,A$.t)||cloneWars.drawDroideka(i,this,o,wo,xo,A$.t)){Po(i);return;}')
+  $anchor = 'draw(){const e=this.j,t=this.pal,A=this.dir,n=this.sev,a=this.G;Ad=this.flash>0,N2=t,this.cwO=null;const o=nd,s=vi(this),r=yo(Co),i=yo(Uo),l=yo(Bo);'
+  $Text = Replace-Anchor $Text $anchor ($anchor + 'if(cloneWars.drawMarcher(i,this,o,wo,xo,h$.t)||cloneWars.drawDroideka(i,this,o,wo,xo,h$.t)){Po(i);return;}')
   $anchor = 't.band&&wo(i,c(.95,-2.5),h(.95),c(.1,2.5),h(.1),2,o(t.band),!1),Po(r),Po(i),Po(l)'
-  $Text = Replace-Anchor $Text $anchor ($anchor.Replace(',Po(r)', ',cloneWars.drawGuardTrail(i,this,A,o,wo,A$.t),cloneWars.drawDamage(i,this,A,o,xo,A$.t),Po(r)'))
+  $Text = Replace-Anchor $Text $anchor ($anchor.Replace(',Po(r)', ',cloneWars.drawGuardTrail(i,this,A,o,wo,h$.t),cloneWars.drawDamage(i,this,A,o,xo,h$.t),Po(r)'))
   $anchor = 'case"skiff":case"slance":{const A=o(e.D&&e.D.palette&&e.D.palette.plasma'
-  $Text = Replace-Anchor $Text $anchor 'case"skiff":case"slance":{if(cloneWars.isFighter(e)){D=cloneWars.paintFighter(d,u,o,a,e,A$.t),b=e.cwMuz2||b;break;}if(t.key==="cw_aat"||t.pkey==="cw_aat"){D=cloneWars.paintAat(d,T,u,S,M,o,a,n);n||cloneWars.tankEffects(u,o,a,e,A$.t);break;}const A=o(e.D&&e.D.palette&&e.D.palette.plasma'
-  $anchor = 'const bz=.6,Lz=e=>e.T&&"mech"===e.T.vehicle?Dz[e.T.rig]||Dz.std:null;'
-  $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVehicleRig(Dz);' + $anchor)
-  $anchor = 'Po(u),Po(S),Po(O),e._muz=K||j||'
+  $Text = Replace-Anchor $Text $anchor 'case"skiff":case"slance":{if(cloneWars.isFighter(e)){D=cloneWars.paintFighter(d,u,o,a,e,h$.t),b=e.cwMuz2||b;break;}if(t.key==="cw_aat"||t.pkey==="cw_aat"){D=cloneWars.paintAat(d,T,u,S,M,o,a,n);n||cloneWars.tankEffects(u,o,a,e,h$.t);break;}const A=o(e.D&&e.D.palette&&e.D.palette.plasma'
+  $anchor = 'const Gz=.6,Fz=e=>e.T&&"mech"===e.T.vehicle?Pz[e.T.rig]||Pz.std:null;'
+  $Text = Replace-Anchor $Text $anchor ('cloneWars.registerVehicleRig(Pz);' + $anchor)
+  $anchor = 'Po(R),Po(S),Po(O),e._muz=K||j||'
   $Text = Replace-Anchor $Text $anchor ('"cw_atrt"===t.rig&&!a&&cloneWars.paintWalkerCockpit(O,I,s,y),'+$anchor)
-  $anchor = 'case"act":this.updAct(e),this.act.A.missile&&Mye(this)&&Dwe(this)?t=Lwe(this)'
-  $Text = Replace-Anchor $Text $anchor 'case"act":this.updAct(e),(t=cloneWars.fireMovement(this,A$.t))?t:this.act.A.missile&&Mye(this)&&Dwe(this)?t=Lwe(this)'
-  $anchor = 'if(Xc=this.clubKit,1!==Jwe(this)||'
-  $Text = Replace-Anchor $Text $anchor 'if(Xc=this.clubKit,cloneWars.hasSaber(this)||1!==Jwe(this)||'
-  $anchor = 'finally{Ha(),wCe.on&&('
-  $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();cloneWarsForce();Ha(),wCe.on&&('
+  $anchor = 'case"act":this.updAct(e),this.act.A.missile&&Vye(this)&&oxe(this)?t=rxe(this)'
+  $Text = Replace-Anchor $Text $anchor 'case"act":this.updAct(e),(t=cloneWars.fireMovement(this,h$.t))?t:this.act.A.missile&&Vye(this)&&oxe(this)?t=rxe(this)'
+  $anchor = 'if(Xc=this.clubKit,1!==Hxe(this)||'
+  $Text = Replace-Anchor $Text $anchor 'if(Xc=this.clubKit,cloneWars.hasSaber(this)||1!==Hxe(this)||'
+  $anchor = 'finally{Ha(),QCe.on&&('
+  $Text = Replace-Anchor $Text $anchor 'finally{cloneWarsFlush();cloneWarsForce();Ha(),QCe.on&&('
   $anchor = 'c=A[2];for(let A=0;A<(t.pellets||1);A++){let n=e.dx,a=e.dz,o=i;'
   $Text = Replace-Anchor $Text $anchor 'c=A[2],cw=cloneWars.beginSalvo(this);for(let A=0;A<(cw?cw.length:t.pellets||1);A++){let n=e.dx,a=e.dz,o=i;'
-  $anchor = 'Ux(this,"ball",l,E,c,n*r,o,a*r,t.dmg);const s=Dx[Dx.length-1];s&&s.sh===this&&(this.muzzleWorld(),s.ox=Ub[0]-l,s.oy=Ub[1]-E,s.oz=Ub[2]-c,'
-  $Text = Replace-Anchor $Text $anchor 'Ux(this,"ball",cw?cw[A][0]:l,cw?cw[A][1]:E,cw?cw[A][2]:c,n*r,o,a*r,cw&&cw.length===2?t.dmg.map(d=>d*.72):t.dmg);const s=Dx[Dx.length-1];s&&s.sh===this&&(this.muzzleWorld(),s.ox=cw?0:Ub[0]-l,s.oy=cw?0:Ub[1]-E,s.oz=cw?0:Ub[2]-c,'
+  $anchor = 'Vx(this,"ball",l,E,c,n*r,o,a*r,t.dmg);const s=Px[Px.length-1];s&&s.sh===this&&(this.muzzleWorld(),s.ox=Bb[0]-l,s.oy=Bb[1]-E,s.oz=Bb[2]-c,'
+  $Text = Replace-Anchor $Text $anchor 'Vx(this,"ball",cw?cw[A][0]:l,cw?cw[A][1]:E,cw?cw[A][2]:c,n*r,o,a*r,cw&&cw.length===2?t.dmg.map(d=>d*.72):t.dmg);const s=Px[Px.length-1];s&&s.sh===this&&(this.muzzleWorld(),s.ox=cw?0:Bb[0]-l,s.oy=cw?0:Bb[1]-E,s.oz=cw?0:Bb[2]-c,'
   $anchor = 'Math.min(a.plasma?4.5:5.5,(a.t-(a.rt||0))*s),1,!!a.plasma&&2)'
   $Text = Replace-Anchor $Text $anchor 'Math.min(a.plasma?(cloneWars.heavyBolt(a)?6.4:4.5):5.5,(a.t-(a.rt||0))*s),cloneWars.heavyBolt(a)?1.35:1,!!a.plasma&&(cloneWars.heavyBolt(a)?3:2))'
   $anchor = 'case"sword":$c(e,-3,0,1,0,2,s("#4a3020"))'
   $Text = Replace-Anchor $Text $anchor ('case"cw_jedi_blade":case"cw_sith_blade":cloneWars.drawBlade(e,t,s,$c);break;' + $anchor)
-  $anchor = '"modern","horror","fantasy","scifi","misc"],ute=300'
-  $Text = Replace-Anchor $Text $anchor '"modern","horror","fantasy","scifi","star wars","force heroes","vehicles","space fleet","misc"],ute=300'
-  $anchor = 'xte=e=>e.custom?"custom":wte[e.key]||e.era||"medieval";'
-  $Text = Replace-Anchor $Text $anchor 'xte=e=>cloneWars.armoryTab(e.key)||(e.custom?"custom":wte[e.key]||e.era||"medieval");'
-  $anchor = 'const PAe=e=>Un(e,xt[e],T2e(e)),GAe=["custom","workshop",...Ln.map(e=>e.k),"other"]'
-  $Text = Replace-Anchor $Text $anchor 'const PAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],T2e(e)),GAe=["custom","workshop","star wars","force heroes","vehicles","space fleet",...Ln.map(e=>e.k),"other"]'
+  $anchor = '"modern","horror","fantasy","scifi","misc"],Hte=300'
+  $Text = Replace-Anchor $Text $anchor '"modern","horror","fantasy","scifi","star wars","force heroes","vehicles","space fleet","misc"],Hte=300'
+  $anchor = 'jte=e=>e.custom?"custom":Kte[e.key]||e.era||"medieval";'
+  $Text = Replace-Anchor $Text $anchor 'jte=e=>cloneWars.armoryTab(e.key)||(e.custom?"custom":Kte[e.key]||e.era||"medieval");'
+  $anchor = 'const JAe=e=>Un(e,xt[e],o4e(e)),ZAe=["custom","workshop",...Ln.map(e=>e.k),"other"]'
+  $Text = Replace-Anchor $Text $anchor 'const JAe=e=>cloneWars.armoryTab(e)||Un(e,xt[e],o4e(e)),ZAe=["custom","workshop","star wars","force heroes","vehicles","space fleet",...Ln.map(e=>e.k),"other"]'
   # Space battlefield
-  $anchor = '"volcanic","alien","tech"],qu={k:"temperate"}'
-  $Text = Replace-Anchor $Text $anchor '"volcanic","alien","tech","space"],qu={k:"temperate"}'
-  $anchor = 'tech:I("TECH")},wne='
-  $Text = Replace-Anchor $Text $anchor 'tech:I("TECH"),space:I("SPACE")},wne='
-  $anchor = 'tech:"TECH"},Lhe='
-  $Text = Replace-Anchor $Text $anchor 'tech:"TECH",space:"SPACE"},Lhe='
-  $anchor = 'tech:I("TECH")},ibe='
-  $Text = Replace-Anchor $Text $anchor 'tech:I("TECH"),space:I("SPACE")},ibe='
+  $anchor = '"volcanic","alien","tech"],XR={k:"temperate"}'
+  $Text = Replace-Anchor $Text $anchor '"volcanic","alien","tech","space"],XR={k:"temperate"}'
+  $anchor = 'tech:I("TECH")},jne='
+  $Text = Replace-Anchor $Text $anchor 'tech:I("TECH"),space:I("SPACE")},jne='
+  $anchor = 'tech:"TECH"},Fhe='
+  $Text = Replace-Anchor $Text $anchor 'tech:"TECH",space:"SPACE"},Fhe='
+  $anchor = 'tech:I("TECH")},Obe='
+  $Text = Replace-Anchor $Text $anchor 'tech:I("TECH"),space:I("SPACE")},Obe='
   $anchor = 'tech:I("TECH")}[t]'
   $Text = Replace-Anchor $Text $anchor 'tech:I("TECH"),space:I("SPACE")}[t]'
   $anchor = 'hedge:[.8,.84,.9],tree:8}}'
   $Text = Replace-Anchor $Text $anchor 'hedge:[.8,.84,.9],tree:8},space:{haze:["#070914",.92],rocks:0,rock:"#3a3d52"}}'
   $anchor = 'vd={volcanic:['
   $Text = Replace-Anchor $Text $anchor 'vd={space:["#1a1e36","#222745","#151930","#2b3154","#1e2240","#252b4a"],volcanic:['
-  $anchor = 'const r=qu.k;if("temperate"===r||"arctic"===r)return e;'
-  $Text = Replace-Anchor $Text $anchor 'const r=qu.k;if("space"===r){const h=Math.abs(43758.5453*Math.sin(12.9898*Math.floor(2.5*t)+78.233*Math.floor(2.5*A)))%1,q=fd(.035*t+5,.035*A+9),w=fd(.02*t+31,.02*A+17);if(h>.994)return h>.998?[236,242,255]:[150,170,220];return[8+46*Ta(.55,.8,w)|0,10+12*Ta(.5,.75,q)|0,24+52*Ta(.45,.8,q)|0]}if("temperate"===r||"arctic"===r)return e;'
-  $anchor = 'function OS(e){const t=qu.k,'
-  $Text = Replace-Anchor $Text $anchor 'function OS(e){if("space"===qu.k)return[];const t=qu.k,'
+  $anchor = 'const r=XR.k;if("temperate"===r||"arctic"===r)return e;'
+  $Text = Replace-Anchor $Text $anchor 'const r=XR.k;if("space"===r){const h=Math.abs(43758.5453*Math.sin(12.9898*Math.floor(2.5*t)+78.233*Math.floor(2.5*A)))%1,q=fd(.035*t+5,.035*A+9),w=fd(.02*t+31,.02*A+17);if(h>.994)return h>.998?[236,242,255]:[150,170,220];return[8+46*Ta(.55,.8,w)|0,10+12*Ta(.5,.75,q)|0,24+52*Ta(.45,.8,q)|0]}if("temperate"===r||"arctic"===r)return e;'
+  $anchor = 'function pS(e){const t=XR.k,'
+  $Text = Replace-Anchor $Text $anchor 'function pS(e){if("space"===XR.k)return[];const t=XR.k,'
   # Real debris: register part pictures in the prop atlas and throw them with the game physics
   $anchor = 'if(A.rest)continue;A.t+=e,A.vy-=Yn*e,'
-  $Text = Replace-Anchor $Text $anchor 'if(A.rest)continue;if(A.S.cwPart&&"space"===qu.k){cloneWars.drift(A,e,Ld(A.x,A.z));continue}A.t+=e,A.vy-=Yn*e,'
+  $Text = Replace-Anchor $Text $anchor 'if(A.rest)continue;if(A.S.cwPart&&"space"===XR.k){cloneWars.drift(A,e,Ld(A.x,A.z));continue}A.t+=e,A.vy-=Yn*e,'
   # Keep redrawing while a mod animation is running
-  $anchor = 't.dirty=!1,t.rdOwe=!1,t.rdF=CLe,!t.alive&&t.settled&&(t.frozen=!0)'
-  $Text = Replace-Anchor $Text $anchor 't.dirty=!!t.cwAnim,t.rdOwe=!1,t.rdF=CLe,!t.alive&&t.settled&&!t.cwAnim&&(t.frozen=!0)'
+  $anchor = 't.dirty=!1,t.rdOwe=!1,t.rdF=vLe,!t.alive&&t.settled&&(t.frozen=!0)'
+  $Text = Replace-Anchor $Text $anchor 't.dirty=!!t.cwAnim,t.rdOwe=!1,t.rdF=vLe,!t.alive&&t.settled&&!t.cwAnim&&(t.frozen=!0)'
   # The game swaps ground vehicles for its own 3D models; mod vehicles must keep their pictures
   # The game draws (and plays) every hovering unit as a flying saucer: the mod's ships are not saucers, but still fly
-  $anchor = 'aOe=e=>!(!e.T||!e.T.hover),'
-  $Text = Replace-Anchor $Text $anchor 'aOe=e=>!(!e.T||!e.T.hover||/^cw_/.test(e.T.pkey||e.T.key||"")),'
-  $anchor = 'return(aOe(this)||oOe(this))&&this.alive'
-  $Text = Replace-Anchor $Text $anchor 'return(aOe(this)||oOe(this)||this.T&&this.T.hover)&&this.alive'
+  $anchor = 'TOe=e=>!(!e.T||!e.T.hover),'
+  $Text = Replace-Anchor $Text $anchor 'TOe=e=>!(!e.T||!e.T.hover||/^cw_/.test(e.T.pkey||e.T.key||"")),'
+  $anchor = 'return(TOe(this)||uOe(this))&&this.alive'
+  $Text = Replace-Anchor $Text $anchor 'return(TOe(this)||uOe(this)||this.T&&this.T.hover)&&this.alive'
   # Walkers and the hover tank drive themselves: stand off instead of walking into the enemy
-  $anchor = 'function UY(e,t){if(e.mflash='
-  $Text = Replace-Anchor $Text $anchor 'function UY(e,t){if(/^cw_/.test(e.T.pkey||e.T.key||"")&&!e.T.hover&&"mech"!==e.T.vehicle)return cloneWars.driveArmor(e,t,PY,Db,A$.phase);if(e.mflash='
+  $anchor = 'function VY(e,t){if(e.mflash='
+  $Text = Replace-Anchor $Text $anchor 'function VY(e,t){if(/^cw_/.test(e.T.pkey||e.T.key||"")&&!e.T.hover&&"mech"!==e.T.vehicle)return cloneWars.driveArmor(e,t,PY,bb,h$.phase);if(e.mflash='
   # Outer space is drawn as depth: stars and a planet behind the fleet instead of ground
   $anchor = 'const CT=new e.Scene;CT.matrixAutoUpdate=!1;'
   $Text = Replace-Anchor $Text $anchor 'const CT=new e.Scene;CT.matrixAutoUpdate=!1;window.__cwThree=e;'
-  $anchor = 'bT.lost||Cu.render();'
-  $Text = Replace-Anchor $Text $anchor 'cloneWars.spaceSky(window.__cwThree,CT,BT,!!window.__cwSpace,performance.now()/1e3,window.__cwSpaceKey);bT.lost||Cu.render();'
+  $anchor = 'bT.lost||UR.render();'
+  $Text = Replace-Anchor $Text $anchor 'cloneWars.spaceSky(window.__cwThree,CT,BT,!!window.__cwSpace,performance.now()/1e3,window.__cwSpaceKey);bT.lost||UR.render();'
   # Space battles are always fought on the widest map
   $anchor = 'if(jA&&jA.edit)return jA.edit.z;'
   $Text = Replace-Anchor $Text $anchor 'if(jA&&jA.edit)return jA.edit.z;if(jA&&"space"===jA.biome)return"l";'
-  $anchor = 'const hZ=e=>!!e.T&&!!e.T.vehicle&&"mech"!==e.T.vehicle&&!e.T.hover;'
-  $Text = Replace-Anchor $Text $anchor 'const hZ=e=>!!e.T&&!!e.T.vehicle&&"mech"!==e.T.vehicle&&!e.T.hover&&!/^cw_/.test(e.T.pkey||e.T.key||"");'
+  $anchor = 'const mZ=e=>!!e.T&&!!e.T.vehicle&&"mech"!==e.T.vehicle&&!e.T.hover;'
+  $Text = Replace-Anchor $Text $anchor 'const mZ=e=>!!e.T&&!!e.T.vehicle&&"mech"!==e.T.vehicle&&!e.T.hover&&!/^cw_/.test(e.T.pkey||e.T.key||"");'
   # A separate, empty space map
   $anchor = 'let jA=KA.field;'
   $Text = Replace-Anchor $Text $anchor 'let jA=KA.field;Object.assign(KA,{cw_geonosis:{key:"cw_geonosis",name:"GEONOSIS WASTES",era:"modern",biome:"desert",trees:.15,cover:1,craters:.8,pond:0,road:0,ruin:0,rocks:34,tufts:.15,fog:"#c48a5e",ffa:[3,4],blurb:"GEONOSIS: RED ROCK, BOULDERS AND SHELL HOLES UNDER A DUSTY SKY."},cw_felucia:{key:"cw_felucia",name:"FELUCIA JUNGLE",era:"modern",biome:"alien",trees:1,cover:.6,craters:.15,pond:1,road:0,ruin:0,rocks:6,tufts:1.8,fog:"#7a86b0",ffa:[3,4],blurb:"FELUCIA: GIANT FUNGI AND CRYSTALS, THICK UNDERGROWTH AND A STILL POOL."},cw_space_deathstar:{key:"cw_space_deathstar",name:"DEATH STAR ORBIT",era:"modern",biome:"space",trees:0,cover:0,craters:0,pond:0,road:0,ruin:0,rocks:0,tufts:0,minSz:"h",fog:"#070914",blurb:"OUTER SPACE: OPEN VOID FOR THE FLEETS. NO TRENCHES, NO HILLS, NO COVER.",fit:e=>e.every(e=>e&&/^cw_(rebels|empire)$/.test(e.src||e.key))},cw_space_ice:{key:"cw_space_ice",name:"ICE WORLD ORBIT",era:"modern",biome:"space",trees:0,cover:0,craters:0,pond:0,road:0,ruin:0,rocks:0,tufts:0,minSz:"h",fog:"#070914",blurb:"OUTER SPACE: OPEN VOID FOR THE FLEETS. NO TRENCHES, NO HILLS, NO COVER.",fit:e=>e.every(e=>e&&/^cw_(rebels|empire)$/.test(e.src||e.key))},cw_space_desert:{key:"cw_space_desert",name:"DESERT WORLD ORBIT",era:"modern",biome:"space",trees:0,cover:0,craters:0,pond:0,road:0,ruin:0,rocks:0,tufts:0,minSz:"h",fog:"#070914",blurb:"OUTER SPACE: OPEN VOID FOR THE FLEETS. NO TRENCHES, NO HILLS, NO COVER.",fit:e=>e.every(e=>e&&/^cw_(rebels|empire)$/.test(e.src||e.key))},cw_space:{key:"cw_space",name:"OUTER SPACE",era:"modern",biome:"space",trees:0,cover:0,craters:0,pond:0,road:0,ruin:0,rocks:0,tufts:0,minSz:"h",fog:"#070914",blurb:"OUTER SPACE: OPEN VOID FOR THE FLEETS. NO TRENCHES, NO HILLS, NO COVER.",fit:e=>e.every(e=>e&&/^cw_(rebels|empire)$/.test(e.src||e.key))}});'
   # Remember that the battle is in space
-  $anchor = 'qu.k=_u();'
-  $Text = Replace-Anchor $Text $anchor 'qu.k=_u();window.__cwSpace="space"===qu.k,window.__cwSpaceKey=jA&&jA.key;'
+  $anchor = 'XR.k=eS();'
+  $Text = Replace-Anchor $Text $anchor 'XR.k=eS();window.__cwSpace="space"===XR.k,window.__cwSpaceKey=jA&&jA.key;'
   # The camera frames the whole fleet unless the player moves it
-  $anchor = '"victory"!==A$.phase&&"fade"!==A$.phase||(n=44)}const a="duel"===tH.dm&&!tH.manual,'
-  $Text = Replace-Anchor $Text $anchor '"victory"!==A$.phase&&"fade"!==A$.phase||(n=44)}if(window.__cwSpace&&!tH.manual&&("fight"===A$.phase||"deploy"===A$.phase)){const cwv=cloneWars.fleetView(Db);cwv&&(t=cwv[0],A=cwv[1],n=cwv[2])}const a="duel"===tH.dm&&!tH.manual,'
+  $anchor = '"victory"!==h$.phase&&"fade"!==h$.phase||(n=44)}const a="duel"===AH.dm&&!AH.manual,'
+  $Text = Replace-Anchor $Text $anchor '"victory"!==h$.phase&&"fade"!==h$.phase||(n=44)}if(window.__cwSpace&&!AH.manual&&("fight"===h$.phase||"deploy"===h$.phase)){const cwv=cloneWars.fleetView(bb);cwv&&(t=cwv[0],A=cwv[1],n=cwv[2])}const a="duel"===AH.dm&&!AH.manual,'
   # Walkers and tanks fire over walls instead of standing silent behind them
-  $anchor = 'if(!Mye(e)&&!MY(e,t,A,a,c,h))return ya.objHold='
-  $Text = Replace-Anchor $Text $anchor 'if(!Mye(e)&&!/^cw_/.test(e.T.pkey||e.T.key||"")&&!MY(e,t,A,a,c,h))return ya.objHold='
+  $anchor = 'if(!Vye(e)&&!xY(e,t,A,a,c,h))return ya.objHold='
+  $Text = Replace-Anchor $Text $anchor 'if(!Vye(e)&&!/^cw_/.test(e.T.pkey||e.T.key||"")&&!xY(e,t,A,a,c,h))return ya.objHold='
   # A big walker needs more rectangles than a man
   $anchor = 'const bo=4096;function Lo()'
   $Text = Replace-Anchor $Text $anchor 'const bo=8192;function Lo()'
 
   # No close-up of a dying ship: the camera stays on the fleets
-  $anchor = 'function OH(e,t,A,n,a){if(tH.manual)return;'
-  $Text = Replace-Anchor $Text $anchor 'function OH(e,t,A,n,a){if(tH.manual||window.__cwSpace)return;'
+  $anchor = 'function pH(e,t,A,n,a){if(AH.manual)return;'
+  $Text = Replace-Anchor $Text $anchor 'function pH(e,t,A,n,a){if(AH.manual||window.__cwSpace)return;'
   # The main menu always opens on one of the game's own tracks
-  $anchor = 'o=I,s=Vee[a],r=n?n[1]%s.length:D.peek(a,s.length);'
-  $Text = Replace-Anchor $Text $anchor 'o=I,s=Vee[a],r=N&&s.some(x=>x.includes("smm_hype-seed990101"))?s.findIndex(x=>x.includes("smm_hype-seed990101")):n?n[1]%s.length:D.peek(a,s.length);'
+  $anchor = 'o=I,s=Xee[a],r=n?n[1]%s.length:D.peek(a,s.length);'
+  $Text = Replace-Anchor $Text $anchor 'o=I,s=Xee[a],r=N&&s.some(x=>x.includes("smm_hype-seed990101"))?s.findIndex(x=>x.includes("smm_hype-seed990101")):n?n[1]%s.length:D.peek(a,s.length);'
   # Reuse the startup audio context, then hand the playing track to the native mixer and playlist.
-  $anchor = 'e&&(W=new e,"running"===W.state&&W.suspend())'
-  $Text = Replace-Anchor $Text $anchor 'W=window.__cwStartupMusic?.context??null,W||e&&(W=new e,"running"===W.state&&W.suspend())'
+  $anchor = 'e&&(J=new e,"running"===J.state&&J.suspend())'
+  $Text = Replace-Anchor $Text $anchor 'J=window.__cwStartupMusic?.context??null,J||e&&(J=new e,"running"===J.state&&J.suspend())'
   $anchor = 'n=t.currentTime+.5},feed(e){s=e}'
   $startupHandoff = 'const startup=window.__cwStartupMusic,trackIndex=startup?Vee.hype.indexOf(startup.file):-1;if(trackIndex>=0&&startup.context===t){delete window.__cwStartupMusic;startup.handoff(A);S=!0;startup.track.then(track=>{S=!1;if(track&&track.end>t.currentTime){u=track;H="hype";O.push(["hype",trackIndex]);qee(Yee.hype[trackIndex])}else B(t.currentTime)})}'
   $Text = Replace-Anchor $Text $anchor ('n=t.currentTime+.5;' + $startupHandoff + '},feed(e){s=e}')
   # Leaving the menu gives the player their setup back
   $anchor = 'title(e){e!==N&&(N=e,e&&C())}'
   $Text = Replace-Anchor $Text $anchor 'title(e){e!==N&&(N=e,e&&(H=null,C()))}'
-  $anchor = 'function tee(){iee.g&&See(),'
-  $Text = Replace-Anchor $Text $anchor 'function tee(){iee.g&&See(),cloneWars.titleEnd(g$),'
+  $anchor = 'function Eee(){See.g&&Mee(),'
+  $Text = Replace-Anchor $Text $anchor 'function Eee(){See.g&&Mee(),cloneWars.titleEnd(y$),'
 
   # Update the cockpit before culling and drawing, using the latest simulation step.
-  $anchor = 'function pke(){CLe++,'
-  $Text = Replace-Anchor $Text $anchor 'function pke(){if(cloneWars.pilotCamera(BT,performance.now()/1e3)){AR.uCam.value.copy(BT.position);BT.getWorldDirection(AR.uFoc.value).multiplyScalar(35).add(BT.position);_g.setFromMatrixColumn(BT.matrixWorld,0);eH.setFromMatrixColumn(BT.matrixWorld,1)}CLe++,'
+  $anchor = 'function Bke(){vLe++,'
+  $Text = Replace-Anchor $Text $anchor 'function Bke(){if(cloneWars.pilotCamera(BT,performance.now()/1e3)){AR.uCam.value.copy(BT.position);BT.getWorldDirection(AR.uFoc.value).multiplyScalar(35).add(BT.position);eH.setFromMatrixColumn(BT.matrixWorld,0);eH.setFromMatrixColumn(BT.matrixWorld,1)}vLe++,'
   $cockpitStyle = [IO.File]::ReadAllText((Join-Path $repoRoot 'src\cockpit.css'))
   foreach ($kind in @('xwing', 'tie')) {
     $texturePath = Join-Path (Join-Path $repoRoot 'cockpit') "$kind.webp"
@@ -460,8 +460,8 @@ function Patch-IndexHtml {
   }
 
   # Fleets fight only in space, and space is only for fleets
-  $anchor = 'function*R_(e){A$.vHeld=0,'
-  $Text = Replace-Anchor $Text $anchor 'function*R_(e){cloneWars.fleetRule(g$,xt,"undefined"!=typeof F7&&F7.open);A$.vHeld=0,'
+  $anchor = 'function*H_(e){h$.vHeld=0,'
+  $Text = Replace-Anchor $Text $anchor 'function*H_(e){cloneWars.fleetRule(y$,xt,"undefined"!=typeof Z7&&Z7.open);h$.vHeld=0,'
   # Ships cast no shadow on a floor that is not there
   $anchor = 'if(t.fly||t.T.hover||t.T.glide)return A[n]=s,'
   $Text = Replace-Anchor $Text $anchor 'if(window.__cwSpace)return A[n]=s,A[n+1]=A[n+2]=0,void(A[n+3]=0);if(t.fly||t.T.hover||t.T.glide)return A[n]=s,'
@@ -469,24 +469,24 @@ function Patch-IndexHtml {
   $anchor = 'function Dd(e,t){const A=t-gd.cz;let n=1.6+'
   $Text = Replace-Anchor $Text $anchor 'function Dd(e,t){if(window.__cwSpace)return 1.3;const A=t-gd.cz;let n=1.6+'
   # Nobody digs trenches in space
-  $anchor = 'if(!g$.dig)return GDt.call(this,e);'
-  $Text = Replace-Anchor $Text $anchor 'if(!g$.dig||"space"===qu.k)return GDt.call(this,e);'
+  $anchor = 'if(!y$.dig)return Lbt.call(this,e);'
+  $Text = Replace-Anchor $Text $anchor 'if(!y$.dig||"space"===XR.k)return Lbt.call(this,e);'
   # Mod vehicles hold their distance instead of driving up to a blocked target
   $anchor = 'if(!n.ram){const o=function(e,t,A,n,a,o){'
   $Text = Replace-Anchor $Text $anchor 'if(!n.ram&&!/^cw_/.test(n.pkey||n.key||"")){const o=function(e,t,A,n,a,o){'
   # Mod vehicles turn to face their target much faster
-  $anchor = 'const n=Pue[e.T.mbt?"mbt":e.T.vehicle]||Pue.tank;'
-  $Text = Replace-Anchor $Text $anchor 'const n=/^cw_/.test(e.T.pkey||e.T.key||"")?{t:1.2,acc:1.4,tr:2.4}:Pue[e.T.mbt?"mbt":e.T.vehicle]||Pue.tank;'
+  $anchor = 'const n=JRe[e.T.mbt?"mbt":e.T.vehicle]||JRe.tank;'
+  $Text = Replace-Anchor $Text $anchor 'const n=/^cw_/.test(e.T.pkey||e.T.key||"")?{t:1.2,acc:1.4,tr:2.4}:JRe[e.T.mbt?"mbt":e.T.vehicle]||JRe.tank;'
   # A blast cannot knock the head off a B2
   $anchor = 't.sev.hd||t.T.vehicle||t.T.beast||t.T.big||t.fly&&"bats"===t.kind||(t.severHead(c,h),t.hp=0)'
   $Text = Replace-Anchor $Text $anchor 't.sev.hd||t.T.vehicle||t.T.beast||t.T.big||"cw_super_droid"===(t.T.pkey||t.T.key)||t.fly&&"bats"===t.kind||(t.severHead(c,h),t.hp=0)'
-  $anchor = 'window.__dbg.knobs={grade:Uu,lod:PLe,grass:e=>eke=e,fit:I5};'
+  $anchor = 'window.__dbg.knobs={grade:BR,lod:JLe,grass:e=>Eke=e,fit:k5};'
   $tactics = 'void 0;const cloneWarsForce=cloneWars.installTactics(Kb,()=>A$,VL,Pb,zX,S=>S===$h||!!_U(S)||!!S.fireFlee||S.morS==="broken",()=>Db,()=>$h,(S,v,c,k)=>{const ink=hz({bolt:c});TO(v.x,v.y+1,v.z,ink.c,2.4,.25,5);if(k==="lightning"){for(let i=1;i<=6;i++){const f=i/7;au(S.x+(v.x-S.x)*f,S.y+1.25+(v.y-S.y)*f,S.z+(v.z-S.z)*f,Math.cos(i*2.4)*.7,.3,Math.sin(i*2.4)*.7,.14,i%2?ink.c:ink.l,.24,2)}Jee.at("ehit",v.x,v.y+1,v.z,.45,.6)}},Ld,jQ);const cloneWarsSolve=Kb.prototype.solve;Kb.prototype.solve=function(){const r=cloneWarsSolve.call(this);cloneWars.poseDroidAndGuard(this,A$.t);return r;};cloneWars.installDebris(Kb,(k,r,f)=>{if(!Xh[k]){_h(k,r,.3,()=>{const l=yo(ko);f((x,y,c)=>xo(l,x,y,1,1,c,!1));Po(l)});Xh[k].cwPart=1}},(k,sc,p,vx,vy,vz,spin)=>mx(k,sc,p,vx,vy,vz,spin,null,null),()=>"space"===qu.k);cloneWars.installFlight(Kb,()=>A$,()=>Db,()=>({x:Sd,z:Od,cz:gd.cz}),()=>$h,(S,x,y,z,vx,vy,vz,w)=>{Ux(S,"ball",x,y,z,vx,vy,vz,w.dmg);const s=Dx[Dx.length-1];s&&s.sh===S&&(s.tr=!0,s.plasma=!0,s.ox=s.oy=s.oz=0);Jee.at(w.sound,x,y,z,.6,.5)},Ft);'
   return (Replace-Anchor $Text $anchor ($tactics + $anchor))
 }
 Write-Host "Patching app.asar from app.asar.bak..."
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-Write-Host "Clone Wars mod v1.1.4: support for game update 1.11.4" -ForegroundColor Cyan
+Write-Host "Clone Wars mod v1.1.5: support for game update 1.11.5" -ForegroundColor Cyan
 $tmpAsar = "$asarPath.tmp"
 
 $fsIn = [System.IO.File]::OpenRead($bakPath)

@@ -49,7 +49,7 @@ Pick **Rebel Squadron** or **Imperial Squadron** and the fight moves to open spa
 
 [Public SEND MORE MEN mods on GitHub](https://github.com/gerasimbodka-stack?tab=repositories&q=send-more-men)
 
-Windows, SEND MORE MEN **1.11.4** on Steam.
+Windows, SEND MORE MEN **1.11.5** on Steam.
 
 1. Close the game.
 2. [Download `SMM-CloneWars-AutoInstall.bat`](https://github.com/gerasimbodka-stack/send-more-men-clone-wars/releases/latest/download/SMM-CloneWars-AutoInstall.bat) and run it. It downloads the latest release, finds the game and patches it. If it cannot find the game, it asks you to point at `SendMoreMen.exe`.
