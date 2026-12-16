@@ -79,7 +79,7 @@ The X-wing and TIE have distinct cockpit interiors with live speed, altitude, he
 | Left click or **Space** | Fire |
 | **C** | Barrel roll |
 
-On the ground, use **MAN VIEW** or hover a unit and press **F**. **Alt+Q** uses a hero's Force ability.
+On the ground, put the cursor on a unit and press **F** to control it (MAN VIEW is only an info panel). **Alt+Q** uses a hero's Force ability.
 
 ## Keep the mod after game updates
 
