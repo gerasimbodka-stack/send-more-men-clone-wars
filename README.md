@@ -81,6 +81,16 @@ The X-wing and TIE have distinct cockpit interiors with live speed, altitude, he
 
 On the ground, use **MAN VIEW** or hover a unit and press **F**. **Alt+Q** uses a hero's Force ability.
 
+## Keep the mod after game updates
+
+A game update removes script mods. If you installed from the ZIP (keep the folder), you can have the mod put back automatically: in Steam open *SEND MORE MEN > Properties > Launch options* and enter, with your own folder path:
+
+```
+"C:\path\to\this-folder\SMM-Launch.bat" %command%
+```
+
+If a game update changes too much for the installer, the game starts without the mod and you need a newer mod version.
+
 ## Uninstall
 
 Run `uninstall_mod.bat` from the release ZIP. It restores the saved original archive.
