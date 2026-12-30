@@ -7,15 +7,16 @@ if not exist "%PS%" set "PS=powershell.exe"
 set "SMM_INSTALL_RESULT=0"
 "%PS%" -NoProfile -ExecutionPolicy Bypass -Command ^
   "$ErrorActionPreference='Stop';" ^
-  "$tmp=Join-Path ([IO.Path]::GetTempPath()) ('smm_nap_'+[guid]::NewGuid().ToString('N'));" ^
+  "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;" ^
+  "$tmp=Join-Path ([IO.Path]::GetTempPath()) ('smm_cw_'+[guid]::NewGuid().ToString('N'));" ^
   "New-Item -ItemType Directory -Path $tmp | Out-Null;" ^
   "try {" ^
   "  $zip=Join-Path $tmp 'mod.zip';" ^
-  "  $release=Invoke-RestMethod -Uri 'https://api.github.com/repos/gerasimbodka-stack/send-more-men-clone-wars/releases/latest' -UseBasicParsing;" ^
-  "  Invoke-WebRequest -Uri $release.zipball_url -OutFile $zip -UseBasicParsing;" ^
+  "  $hdr=@{'User-Agent'='SMM-CloneWars-Installer'};" ^
+  "  Invoke-WebRequest -Uri 'https://github.com/gerasimbodka-stack/send-more-men-clone-wars/archive/refs/heads/main.zip' -Headers $hdr -OutFile $zip -UseBasicParsing;" ^
   "  Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($zip,$tmp);" ^
   "  $root=(Get-ChildItem -LiteralPath $tmp -Directory | Select-Object -First 1).FullName;" ^
-  "  Write-Host ('[OK] Downloaded and extracted '+$release.tag_name) -ForegroundColor Green;" ^
+  "  Write-Host '[OK] Downloaded and extracted latest Clone Wars mod' -ForegroundColor Green;" ^
   "  & (Join-Path $root 'installer\patch_asar.ps1');" ^
   "  if ($LASTEXITCODE) { exit $LASTEXITCODE }" ^
   "} finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }"
